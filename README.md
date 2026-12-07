@@ -21,5 +21,5 @@ GM_xmlhttpRequest({
         s.remove();
     }
 });
-
-https://discord.gg/XCt2EsJRF
+```
+[![Join our Discord](https://invidget.switchblade.xyz/XCt2EsJRF)](https://discord.gg/XCt2EsJRF)   
