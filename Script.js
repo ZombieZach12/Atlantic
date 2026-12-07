@@ -1742,7 +1742,7 @@
     const chat_spam_max_backoff_ms = 5000;
     const chat_spam_socket_retry_ms = 1000;
     const chat_spam_text = 'Atlantic Client On Top!';
-    const chat_spam_link = '\nhttps://discord.gg/tTUYyrn9yg';
+    const chat_spam_link = '\nhttps://discord.gg/XCt2EsJRF';
     const chat_spam_fade_highlight = Object.freeze({ r: 255, g: 255, b: 255 });
     const chat_spam_fade_min_channel = 96;
     const chat_spam_fade_steps = 1000;
