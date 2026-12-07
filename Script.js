@@ -1742,7 +1742,7 @@
     const chat_spam_max_backoff_ms = 5000;
     const chat_spam_socket_retry_ms = 1000;
     const chat_spam_text = 'Atlantic Client On Top!';
-    const chat_spam_link = '\nhttps://discord.gg/XCt2EsJRF';
+    const chat_spam_link = '\nhttps://discord.gg/fZkZ7StGQQ';
     const chat_spam_fade_highlight = Object.freeze({ r: 255, g: 255, b: 255 });
     const chat_spam_fade_min_channel = 96;
     const chat_spam_fade_steps = 1000;
@@ -16748,6 +16748,7 @@ void main() {
     const free_purchase_lambda_slots = [0x46f9, 0x46fa, 0x46fb, 0x46ff];
     const buy_menu_canvas_item_arrays = [0x30, 0x34, 0x38, 0x3c, 0x40, 0x44, 0x48];
     const freePurchasesHooks = new Map();
+    const freePurchasesPriceBackup = new Map();
     let freePurchasesCanvasType = 0;
     let freePurchasesCanvasTypeTable = null;
     let freePurchasesCanvas = 0;
@@ -16823,6 +16824,97 @@ void main() {
         return price >= 0 && price <= 100000;
     }
 
+    function findFreePurchasesCanvases(runtime) {
+        const canvases = [];
+        try {
+            let view = sceneView(runtime);
+            if (!view) return canvases;
+            if (freePurchasesCanvasTypeTable !== runtime.table ||
+                !infoValid(view, freePurchasesCanvasType, 12)) {
+                const pointer = writeFakeString(runtime, 512, 'BuyMenuCanvas, Assembly-CSharp');
+                if (!pointer) return canvases;
+                const typePointer = sceneFunction(runtime, 0x12b73)(pointer, 0, 0);
+                view = sceneView(runtime);
+                if (!view || !infoValid(view, typePointer, 12) ||
+                    !infoValid(view, infoUint(view, typePointer), 0x60)) return canvases;
+                freePurchasesCanvasType = typePointer;
+                freePurchasesCanvasTypeTable = runtime.table;
+            }
+            const objects = sceneFunction(runtime, 0x9f4e)(freePurchasesCanvasType, 0);
+            view = sceneView(runtime);
+            if (!view || !infoValid(view, objects, 16)) return canvases;
+            const count = view.getInt32(objects + 12, true);
+            if (count < 0 || count > 64 || !infoValid(view, objects + 16, count * 4)) return canvases;
+            for (let i = 0; i < count; i++) {
+                const canvas = infoUint(view, objects + 16 + i * 4);
+                if (infoObjectNamed(view, canvas, 'BuyMenuCanvas', 0x50)) canvases.push(canvas);
+            }
+        } catch (_) {}
+        return canvases;
+    }
+
+    function patchFreePurchasePrices(runtime) {
+        try {
+            let view = sceneView(runtime);
+            if (!view) return 0;
+            const canvases = findFreePurchasesCanvases(runtime);
+            if (!canvases.length) {
+                const fallback = findFreePurchasesCanvas(runtime);
+                if (fallback) canvases.push(fallback);
+            }
+            if (!canvases.length) return 0;
+            let patched = 0;
+            const seenItems = new Set();
+            for (const canvas of canvases) {
+                for (const offset of buy_menu_canvas_item_arrays) {
+                    const items = infoUint(view, canvas + offset);
+                    if (!infoValid(view, items, 16)) continue;
+                    const length = view.getInt32(items + 12, true);
+                    if (length < 0 || length > 128 || !infoValid(view, items + 16, length * 4)) continue;
+                    for (let j = 0; j < length; j++) {
+                        const item = infoUint(view, items + 16 + j * 4);
+                        if (!item || seenItems.has(item) || !infoBuyMenuItem(view, item)) continue;
+                        seenItems.add(item);
+                        const price = view.getInt32(item + 8, true);
+                        if (price !== 0) {
+                            if (!freePurchasesPriceBackup.has(item)) freePurchasesPriceBackup.set(item, price);
+                            view.setInt32(item + 8, 0, true);
+                            patched++;
+                        } else if (!freePurchasesPriceBackup.has(item)) {
+                            freePurchasesPriceBackup.set(item, 0);
+                        }
+                    }
+                }
+            }
+            return patched;
+        } catch (_) {
+            return 0;
+        }
+    }
+
+    function restoreFreePurchasePrices(runtime) {
+        if (!freePurchasesPriceBackup.size) return;
+        try {
+            const view = sceneView(runtime || findSceneRuntime());
+            if (!view) {
+                freePurchasesPriceBackup.clear();
+                return;
+            }
+            for (const [item, price] of Array.from(freePurchasesPriceBackup.entries())) {
+                if (!infoValid(view, item, 12)) {
+                    freePurchasesPriceBackup.delete(item);
+                    continue;
+                }
+                if (view.getInt32(item + 8, true) === 0 && price !== 0) {
+                    view.setInt32(item + 8, price, true);
+                }
+                freePurchasesPriceBackup.delete(item);
+            }
+        } catch (_) {
+            freePurchasesPriceBackup.clear();
+        }
+    }
+
     function runFreePurchase(runtime, original, displayClass, methodInfo) {
         let patches = null;
         try {
@@ -16835,43 +16927,52 @@ void main() {
                 }
             }
             if (!canvas) canvas = findFreePurchasesCanvas(runtime);
-            if (canvas) {
+            const canvases = [];
+            if (canvas) canvases.push(canvas);
+            for (const found of findFreePurchasesCanvases(runtime)) {
+                if (found && canvases.indexOf(found) === -1) canvases.push(found);
+            }
+            if (canvases.length) {
                 view = sceneView(runtime);
                 if (view) {
                     patches = [];
-                    for (const offset of buy_menu_canvas_item_arrays) {
-                        const items = view.getUint32(canvas + offset, true);
-                        if (!infoValid(view, items, 16)) continue;
-                        const length = view.getInt32(items + 12, true);
-                        if (length < 0 || length > 64 || !infoValid(view, items + 16, length * 4)) continue;
-                        for (let j = 0; j < length; j++) {
-                            const item = view.getUint32(items + 16 + j * 4, true);
-                            if (!infoBuyMenuItem(view, item)) continue;
-                            patches.push([item, view.getInt32(item + 8, true)]);
+                    const seenItems = new Set();
+                    for (const targetCanvas of canvases) {
+                        for (const offset of buy_menu_canvas_item_arrays) {
+                            const items = infoUint(view, targetCanvas + offset);
+                            if (!infoValid(view, items, 16)) continue;
+                            const length = view.getInt32(items + 12, true);
+                            if (length < 0 || length > 128 || !infoValid(view, items + 16, length * 4)) continue;
+                            for (let j = 0; j < length; j++) {
+                                const item = infoUint(view, items + 16 + j * 4);
+                                if (!item || seenItems.has(item) || !infoBuyMenuItem(view, item)) continue;
+                                seenItems.add(item);
+                                patches.push([item, view.getInt32(item + 8, true)]);
+                            }
                         }
                     }
-                    for (const [item] of patches) view.setInt32(item + 8, 0, true);
+                    for (const pair of patches) {
+                        if (pair[1] !== 0) view.setInt32(pair[0] + 8, 0, true);
+                    }
                 }
             }
         } catch (error) { patches = null; }
+        const restore = function () {
+            if (!patches || !patches.length || freePurchases) return;
+            let view = null;
+            try { view = sceneView(runtime); } catch (_) { view = null; }
+            if (!view) return;
+            for (const pair of patches) {
+                const item = pair[0], price = pair[1];
+                if (!infoValid(view, item, 12)) continue;
+                if (view.getInt32(item + 8, true) === 0) view.setInt32(item + 8, price, true);
+            }
+        };
         try {
             return original(displayClass, methodInfo);
         } finally {
-            if (patches) {
-                for (let attempt = 0; attempt < 2; attempt++) {
-                    let view = null;
-                    try { view = sceneView(runtime); } catch (_) { view = null; }
-                    if (!view) break;
-                    let pending = 0;
-                    for (const [item, price] of patches) {
-                        if (!infoValid(view, item, 12)) continue;
-                        if (view.getInt32(item + 8, true) !== price) {
-                            view.setInt32(item + 8, price, true);
-                            pending++;
-                        }
-                    }
-                    if (!pending) break;
-                }
+            if (patches && patches.length && !freePurchases) {
+                setTimeout(restore, 350);
             }
         }
     }
@@ -16929,21 +17030,14 @@ void main() {
     function updateFreePurchasesHook() {
         if (!freePurchases) {
             if (freePurchasesHooks.size) restoreFreePurchasesHook();
+            if (freePurchasesPriceBackup.size) restoreFreePurchasePrices(findSceneRuntime());
             return;
         }
         try {
             const runtime = findSceneRuntime();
             if (!runtime) return;
-            if (!installFreePurchasesHook(runtime)) {
-                const at = performance.now();
-                if (at - freePurchasesErrorAt > 10000) {
-                    freePurchasesErrorAt = at;
-                    try {
-                        reportSceneError('Everything Free',
-                            new Error('Could not wrap the buy button handlers.'));
-                    } catch (_) {}
-                }
-            }
+            installFreePurchasesHook(runtime);
+            patchFreePurchasePrices(runtime);
         } catch (error) {
             const at = performance.now();
             if (at - freePurchasesErrorAt > 10000) {
@@ -17674,16 +17768,16 @@ void main() {
     function apply_health_max(ctx, amount) {
         if (!ctx) return false;
         const target = Math.max(1, Math.round(amount));
-        const now = performance.now();
-        if (target === health_max_boost_sent_value) {
-            if (now - health_max_boost_sent_at < health_max_set_cooldown_ms) return false;
-        } else {
-            health_max_boost_sent_value = 0;
+        if (ctx.max === target) {
+            health_max_boost_sent_value = target;
+            health_max_boost_sent_at = performance.now();
+            return false;
         }
+        const now = performance.now();
+        if (target === health_max_boost_sent_value && now - health_max_boost_sent_at < health_max_set_cooldown_ms) return false;
         const setMax = health_scene_function(health_max_set_slot);
         if (!setMax) return false;
         setMax(ctx.hp, target, 0);
-        if (ctx.max !== target) setMax(ctx.hp, target, 0);
         health_max_boost_sent_value = target;
         health_max_boost_sent_at = now;
         return true;
@@ -25061,7 +25155,36 @@ function hideHudModeTextMatches(text) {
     headerVersion.style.flexShrink = '0';
     headerVersion.style.lineHeight = '20px';
     headerVersion.style.letterSpacing = '0.5px';
-    headerTitle.appendChild(headerVersion);
+
+    var headerDiscordBtn = document.createElement('div');
+    headerDiscordBtn.title = 'Discord';
+    headerDiscordBtn.style.display = 'flex';
+    headerDiscordBtn.style.alignItems = 'center';
+    headerDiscordBtn.style.justifyContent = 'center';
+    headerDiscordBtn.style.width = '18px';
+    headerDiscordBtn.style.height = '18px';
+    headerDiscordBtn.style.cursor = 'pointer';
+    headerDiscordBtn.style.color = 'var(--vector-accent)';
+    headerDiscordBtn.style.flexShrink = '0';
+    headerDiscordBtn.style.opacity = '1';
+    headerDiscordBtn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09c-.01-.02-.04-.03-.07-.03c-1.5.26-2.93.71-4.27 1.33c-.01 0-.02.01-.03.02c-2.72 4.07-3.47 8.03-3.1 11.95c0 .02.01.04.03.05c1.8 1.32 3.53 2.12 5.24 2.65c.03.01.06 0 .07-.02c.4-.55.76-1.13 1.07-1.74c.02-.04 0-.08-.04-.09c-.57-.22-1.11-.48-1.64-.78c-.04-.02-.04-.08-.01-.11c.11-.08.22-.17.33-.25c.02-.02.05-.02.07-.01c3.44 1.57 7.15 1.57 10.55 0c.02-.01.05-.01.07-.01c.11.09.22.17.33.26c.04.03.04.09-.01.11c-.52.31-1.07.56-1.64.78c-.04.01-.05.06-.04.09c.32.61.68 1.19 1.07 1.74c.03.02.06.03.09.02c1.72-.53 3.45-1.33 5.25-2.65c.02-.01.03-.03.03-.05c.44-4.53-.73-8.46-3.1-11.95c-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.83 2.12-1.89 2.12z"/></svg>';
+    headerDiscordBtn.onmouseenter = function () { headerDiscordBtn.style.opacity = '0.75'; };
+    headerDiscordBtn.onmouseleave = function () { headerDiscordBtn.style.opacity = '1'; };
+    headerDiscordBtn.onclick = function (e) {
+        e.stopPropagation();
+        window.open('https://discord.gg/fZkZ7StGQQ', '_blank', 'noopener');
+    };
+
+    var headerRight = document.createElement('div');
+    headerRight.style.display = 'flex';
+    headerRight.style.alignItems = 'center';
+    headerRight.style.gap = '8px';
+    headerRight.style.flexShrink = '0';
+    headerRight.style.marginLeft = 'auto';
+    headerRight.appendChild(headerVersion);
+    headerRight.appendChild(headerDiscordBtn);
+
+    headerTitle.appendChild(headerRight);
     uiRoot.appendChild(headerTitle);
 
     var inner = document.createElement('div');
@@ -25187,7 +25310,12 @@ function hideHudModeTextMatches(text) {
         headerLogo.style.filter = 'url(#AtlanticLogoTintFilter)';
         headerTitle.style.display = 'flex';
         headerTitleText.style.display = panel ? 'none' : '';
-        if (headerVersion) headerVersion.style.display = panel ? 'none' : '';
+        if (typeof headerRight !== 'undefined' && headerRight) {
+            headerRight.style.display = panel ? 'none' : 'flex';
+        } else {
+            if (headerVersion) headerVersion.style.display = panel ? 'none' : '';
+            if (headerDiscordBtn) headerDiscordBtn.style.display = panel ? 'none' : 'flex';
+        }
     }
 
     function normalizeDpiScaleMode(value) {
@@ -26288,20 +26416,35 @@ function hideHudModeTextMatches(text) {
             position: 'fixed', left: '0px', top: '0px', width: '260px'
         });
         sub.addEventListener('click', function (e) { e.stopPropagation(); });
-        const data = info || {};
-        [
-            [data.gameName || 'Unknown', false],
-            [data.version || 'Unknown', true],
-            [formatAtlanticFps(data.fps), false],
-            [formatAtlanticPing(data.ping), false]
-        ].forEach(function (item) {
-            const value = document.createElement('div');
-            value.style.color = item[1] ? 'var(--vector-accent)' : 'var(--vector-text-active)';
-            value.style.wordBreak = 'break-word';
-            applyRichUserName(value, item[0], value.style.color);
-            sub.appendChild(value);
-        });
+        function readInfo() {
+            try {
+                if (typeof info === 'function') return info() || {};
+            } catch (_) {}
+            return info || {};
+        }
+        function render() {
+            const data = readInfo();
+            sub.innerHTML = '';
+            [
+                [data.gameName || 'Unknown', false],
+                [data.version || 'Unknown', true],
+                [formatAtlanticFps(data.fps), false],
+                [formatAtlanticPing(data.ping), false]
+            ].forEach(function (item) {
+                const value = document.createElement('div');
+                value.style.color = item[1] ? 'var(--vector-accent)' : 'var(--vector-text-active)';
+                value.style.wordBreak = 'break-word';
+                applyRichUserName(value, item[0], value.style.color);
+                sub.appendChild(value);
+            });
+        }
+        render();
+        const timer = window.setInterval(function () {
+            render();
+            try { placeHoverTip(sub, anchor, event); } catch (_) {}
+        }, 500);
         function closeSub() {
+            window.clearInterval(timer);
             if (sub.parentNode) sub.parentNode.removeChild(sub);
             if (activeAtlanticInfoPopup && activeAtlanticInfoPopup.sub === sub) activeAtlanticInfoPopup = null;
         }
@@ -28322,7 +28465,7 @@ function hideHudModeTextMatches(text) {
             spinningLogoSpeed = Math.max(0.1, Math.min(3, Math.round(s.spinningLogoSpeed * 10) / 10));
         }
         updateSpinningLogo();
-        nukeProtectEnabled = s.nukeProtectEnabled === true;
+        nukeProtectEnabled = s.nukeProtectEnabled !== false;
         if (s.mainWindowTab === 'World') s.mainWindowTab = 'Misc';
         var knownTabs = vectorMenuCategories().slice();
         if (isPanelMenuMode()) knownTabs = knownTabs.concat(['Players', 'Configs']);
@@ -28957,7 +29100,7 @@ burst = false; burstAmmoOverrideEnabled = false; burstAmmoPerShot = 5;
         spinningLogoEnabled = true;
         spinningLogoSpeed = 0.5;
         updateSpinningLogo();
-        nukeProtectEnabled = false;
+        nukeProtectEnabled = true;
         preventScoreEnabled = false;
         setPreventScoreEnabled(false);
         currentTab = 'Combat';
@@ -32446,7 +32589,7 @@ burst = false; burstAmmoOverrideEnabled = false; burstAmmoPerShot = 5;
     var voidFlingTimer = null;
     var voidFlingMode = 'Instant';
     var fling_respawn_interval_ms = 50;
-    var nukeProtectEnabled = false;
+    var nukeProtectEnabled = true;
     var settingNukeProtectToggle = null;
     var preventScoreEnabled = false;
     var preventScoreTimer = null;
@@ -34864,7 +35007,10 @@ kpTabBtn.style.borderBottom = 'none';
         bombSec.appendChild(defuseCtl.el);
         var freeCtl = makeToggle('Everything Free', freePurchases, function (v) {
             freePurchases = v;
-            if (!freePurchases) { try { restoreFreePurchasesHook(); } catch (_) {} }
+            if (!freePurchases) {
+                try { restoreFreePurchasesHook(); } catch (_) {}
+                try { restoreFreePurchasePrices(findSceneRuntime()); } catch (_) {}
+            }
             refreshMods();
             saveVectorSettings();
         });
@@ -35433,7 +35579,12 @@ kpTabBtn.style.borderBottom = 'none';
         headerTitle.style.alignItems = 'center';
         headerTitle.style.width = '100%';
         headerTitle.style.flexShrink = '0';
-        headerVersion.style.display = isPanelLayout ? 'none' : '';
+        if (typeof headerRight !== 'undefined' && headerRight) {
+            headerRight.style.display = isPanelLayout ? 'none' : 'flex';
+        } else {
+            headerVersion.style.display = isPanelLayout ? 'none' : '';
+            if (typeof headerDiscordBtn !== 'undefined' && headerDiscordBtn) headerDiscordBtn.style.display = isPanelLayout ? 'none' : 'flex';
+        }
 
         var builders = { Combat: buildCombat, Movement: buildMovement, Visual: buildVisual, Misc: buildMisc, Settings: buildSettings };
         menuCategoryNames = Object.keys(builders);
@@ -35530,6 +35681,34 @@ kpTabBtn.style.borderBottom = 'none';
             tabButtons[name] = btn;
         });
         currentTabButtons = tabButtons;
+        if (isPanelLayout) {
+            var sidebarFooter = document.createElement('div');
+            sidebarFooter.style.marginTop = 'auto';
+            sidebarFooter.style.padding = '10px 12px';
+            sidebarFooter.style.display = 'flex';
+            sidebarFooter.style.alignItems = 'center';
+            sidebarFooter.style.justifyContent = 'space-between';
+            sidebarFooter.style.gap = '8px';
+            sidebarFooter.style.flexShrink = '0';
+            sidebarFooter.style.position = 'sticky';
+            sidebarFooter.style.bottom = '0';
+            sidebarFooter.style.backgroundColor = 'var(--vector-bg-panel)';
+            sidebarFooter.style.boxSizing = 'border-box';
+            sidebarFooter.style.zIndex = '2';
+            headerVersion.style.display = '';
+            headerDiscordBtn.style.display = 'flex';
+            sidebarFooter.appendChild(headerDiscordBtn);
+            sidebarFooter.appendChild(headerVersion);
+            tabArea.appendChild(sidebarFooter);
+            if (typeof headerRight !== 'undefined' && headerRight) headerRight.style.display = 'none';
+        } else {
+            headerVersion.style.display = '';
+            headerDiscordBtn.style.display = 'flex';
+            headerRight.style.display = 'flex';
+            if (headerDiscordBtn.parentNode !== headerRight) headerRight.appendChild(headerVersion);
+            if (headerDiscordBtn.parentNode !== headerRight) headerRight.appendChild(headerDiscordBtn);
+            if (!headerRight.parentNode) headerTitle.appendChild(headerRight);
+        }
         applySidebarTabIcons();
 
         menuBox.appendChild(tabArea);
@@ -35833,7 +36012,7 @@ configWindowTabBtn.style.borderBottom = 'none';
     var user_presence_topic = 'Atlantic2fz/kour/presence/v1';
     var user_beat_ms = 1000;
     var user_ping_ms = 15000;
-    var user_expire_ms = 15000;
+    var user_expire_ms = 45000;
     var userPresenceId = Math.random().toString(36).slice(2, 10);
     var userPresencePeers = new Map();
     var userPresenceWs = null;
@@ -35877,7 +36056,7 @@ configWindowTabBtn.style.borderBottom = 'none';
     }
 
     function cleanUserName(n) {
-        return String(n || '').replace(/<[^>]*>/g, '').trim().slice(0, 24);
+        return String(n || '').replace(/<[^>]*>/g, '').trim().slice(0, 64);
     }
     function encodeAtlanticBadgeTokens(name) {
         return String(name == null ? '' : name).replace(/<sprite3(?:#[0-9a-fA-F]{3,8})?>/gi, '<sprite3#' + accentHex().slice(1) + '>');
@@ -36125,20 +36304,24 @@ configWindowTabBtn.style.borderBottom = 'none';
     function handleUserPresencePayload(text) {
         var m;
         try { m = JSON.parse(text); } catch (_) { return; }
-        var id = String((m && m.i) || '').slice(0, 16);
+        var id = String((m && (m.i || m.id)) || '').slice(0, 32);
         if (!id || id === userPresenceId) return;
         const previous = userPresencePeers.get(id);
         const fps = cleanPresenceStat(m.f, 1000);
         const ping = cleanPresenceStat(m.p, 60000);
+        const name = String(m.u == null ? '' : m.u).trim() || (previous && previous.u) || 'Atlantic User';
         userPresencePeers.set(id, {
-            u: String(m.u == null ? '' : m.u) || 'Atlantic User',
+            u: name.slice(0, 96),
             g: cleanGameName(m.g || '') || (previous && previous.g) || '',
             r: cleanRoomName(m.r || '') || (previous && previous.r) || '',
-            v: String(m.v == null ? '' : m.v).replace(/[^a-zA-Z0-9.\-]/g, '').slice(0, 12),
+            v: String(m.v == null ? '' : m.v).replace(/[^a-zA-Z0-9.\-]/g, '').slice(0, 12) || ((previous && previous.v) || ''),
             f: fps != null ? fps : ((previous && previous.f != null) ? previous.f : null),
             p: ping != null ? ping : ((previous && previous.p != null) ? previous.p : null),
             t: Date.now()
         });
+        try {
+            if (userWindowVisible && (isPanelMenuMode() || userWindowTab === 'atlantic')) renderUserWindow();
+        } catch (_) {}
     }
 
     function userPresenceOnData(buf) {
@@ -36150,6 +36333,7 @@ configWindowTabBtn.style.borderBottom = 'none';
                 b = userPresenceRx[i++];
                 len += (b & 127) * mult;
                 mult *= 128;
+                if (mult > 128 * 128 * 128 * 128) { userPresenceRx = new Uint8Array(0); return; }
             } while (b & 128);
             if (userPresenceRx.length < i + len) return;
             var type = userPresenceRx[0] >> 4;
@@ -36159,53 +36343,88 @@ configWindowTabBtn.style.borderBottom = 'none';
                 userPresenceReady = true;
                 userPresenceStatus = 'online';
                 try {
-                    userPresenceWs.send(userMqttPkt(0x82,
-                        userMqttCat(Uint8Array.of(0, 1), userMqttStr(user_presence_topic), Uint8Array.of(0))));
+                    if (userPresenceWs && userPresenceWs.readyState === 1) {
+                        userPresenceWs.send(userMqttPkt(0x82,
+                            userMqttCat(Uint8Array.of(0, 1), userMqttStr(user_presence_topic), Uint8Array.of(0))));
+                    }
                 } catch (_) {}
+                userPresenceLastBeatAt = 0;
+                userPresenceLastPingAt = Date.now();
                 userPresenceBeat();
+                try {
+                    if (userWindowVisible && (isPanelMenuMode() || userWindowTab === 'atlantic')) renderUserWindow();
+                } catch (_) {}
             } else if (type === 3) {
+                if (body.length < 2) continue;
                 var tl = (body[0] << 8) | body[1];
-                handleUserPresencePayload(userMqttDec.decode(body.slice(2 + tl)));
+                var start = 2 + tl;
+                if (tl < 0 || start > body.length) continue;
+                try {
+                    handleUserPresencePayload(userMqttDec.decode(body.slice(start)));
+                } catch (_) {}
+            } else if (type === 13) {
             }
         }
     }
 
     var userPresenceConnToken = 0;
+    var userPresenceConnectAt = 0;
     function userPresenceConnect() {
+        try {
+            if (userPresenceWs && (userPresenceWs.readyState === 0 || userPresenceWs.readyState === 1)) return;
+        } catch (_) {}
         userPresenceConnToken++;
         const token = userPresenceConnToken;
         userPresenceReady = false;
         userPresenceStatus = 'connecting';
         userPresenceRx = new Uint8Array(0);
+        userPresenceConnectAt = Date.now();
         var ws;
         try {
             ws = new window.WebSocket(user_presence_broker, 'mqtt');
         } catch (_) {
-            setTimeout(userPresenceConnect, 3000);
+            userPresenceStatus = 'offline';
+            setTimeout(function () {
+                if (token !== userPresenceConnToken) return;
+                if (!userPresenceStarted) return;
+                userPresenceConnect();
+            }, 3000);
             return;
         }
         userPresenceWs = ws;
         try { ws.binaryType = 'arraybuffer'; } catch (_) {}
         ws.onopen = function () {
+            if (token !== userPresenceConnToken) return;
             try {
                 ws.send(userMqttPkt(0x10, userMqttCat(
-                    userMqttStr('MQTT'), Uint8Array.of(4, 2, 0, 30), userMqttStr('Atlantic_' + userPresenceId))));
-            } catch (_) {}
+                    userMqttStr('MQTT'), Uint8Array.of(4, 2, 0, 30), userMqttStr(('Atlantic_' + userPresenceId + '_' + Math.random().toString(36).slice(2, 8)).slice(0, 23)))));
+            } catch (_) {
+                try { ws.close(); } catch (_) {}
+            }
         };
-        ws.onmessage = function (ev) { try { userPresenceOnData(ev.data); } catch (_) {} };
+        ws.onmessage = function (ev) { try { if (token === userPresenceConnToken) userPresenceOnData(ev.data); } catch (_) {} };
         ws.onclose = function () {
             if (token !== userPresenceConnToken) return;
             userPresenceReady = false;
             userPresenceStatus = 'offline';
             userPresenceLastPingAt = 0;
             userPresenceLastBeatAt = 0;
-            setTimeout(userPresenceConnect, 2000);
+            if (userPresenceWs === ws) userPresenceWs = null;
+            setTimeout(function () {
+                if (!userPresenceStarted) return;
+                if (token !== userPresenceConnToken) return;
+                if (userPresenceWs && (userPresenceWs.readyState === 0 || userPresenceWs.readyState === 1)) return;
+                userPresenceConnect();
+            }, 2000);
         };
-        ws.onerror = function () {};
+        ws.onerror = function () {
+            if (token !== userPresenceConnToken) return;
+            userPresenceStatus = 'offline';
+        };
     }
 
     function userPresenceBeaconField(value, max) {
-        var text = String(value == null ? '' : value).replace(/[^\x20-\x7e]/g, '');
+        var text = String(value == null ? '' : value).replace(/[\x00-\x1f\x7f]/g, '').trim();
         return text.slice(0, max);
     }
     function userPresencePing() {
@@ -36215,11 +36434,14 @@ configWindowTabBtn.style.borderBottom = 'none';
         } catch (_) {}
     }
     function userPresenceBeat() {
-        if (!userPresenceReady || !userPresenceWs || userPresenceWs.readyState !== 1) return;
+        if (!userPresenceWs || userPresenceWs.readyState !== 1) return;
+        if (!userPresenceReady) {
+            return;
+        }
         try {
             var payload = {
                 i: userPresenceId,
-                u: userPresenceBeaconField(userPresenceName(), 24),
+                u: userPresenceBeaconField(userPresenceName(), 64),
                 g: userPresenceBeaconField(userPresenceGameName(true), 64),
                 r: userPresenceBeaconField(atlanticCurrentRoom(), 32),
                 v: userPresenceBeaconField(scriptVersion(), 12)
@@ -36230,7 +36452,11 @@ configWindowTabBtn.style.borderBottom = 'none';
             if (ping != null) payload.p = ping;
             userPresenceWs.send(userMqttPkt(0x30,
                 userMqttCat(userMqttStr(user_presence_topic), userMqttEnc.encode(JSON.stringify(payload)))));
-        } catch (_) {}
+        } catch (_) {
+            userPresenceReady = false;
+            userPresenceStatus = 'offline';
+            try { if (userPresenceWs) userPresenceWs.close(); } catch (_) {}
+        }
     }
 
     var userWindowRoot = document.createElement('div');
@@ -36377,11 +36603,18 @@ userWindowTabArea.appendChild(userWindowTabBtn);
     function renderUserWindow() {
         var now = Date.now();
         userPresencePeers.forEach(function (entry, id) {
-            if (now - entry.t > user_expire_ms) userPresencePeers.delete(id);
+            if (!entry || (now - (entry.t || 0) > user_expire_ms)) userPresencePeers.delete(id);
         });
 
         var rows = [{ u: userPresenceName(), r: atlanticCurrentRoom(), v: scriptVersion(), me: true }];
-        userPresencePeers.forEach(function (entry) { rows.push({ u: entry.u, r: entry.r, v: entry.v, me: false }); });
+        userPresencePeers.forEach(function (entry) {
+            rows.push({
+                u: String(entry.u || 'Atlantic User'),
+                r: String(entry.r || ''),
+                v: String(entry.v || ''),
+                me: false
+            });
+        });
         rows.sort(function (a, b) {
             if (a.me !== b.me) return a.me ? -1 : 1;
             return String(a.u).localeCompare(String(b.u));
@@ -36642,11 +36875,14 @@ userWindowTabArea.appendChild(userWindowTabBtn);
             const atlanticName = atlanticNameForGameName(p.name, p.me);
             const peer = atlanticPeerForName(p.name);
             const atlanticVersion = p.me ? scriptVersion() : (peer && peer.v);
-            appendAtlanticGamePlayerSuffix(row, atlanticVersion, atlanticBadgeToken(atlanticName), {
-                gameName: p.name,
-                version: atlanticVersion,
-                fps: p.me ? cleanPresenceStat(userPresenceFps, 1000) : (peer && peer.f),
-                ping: p.me ? cleanPresenceStat(watermarkReadPing(), 60000) : (peer && peer.p)
+            appendAtlanticGamePlayerSuffix(row, atlanticVersion, atlanticBadgeToken(atlanticName), function () {
+                const peerNow = p.me ? null : atlanticPeerForName(p.name);
+                return {
+                    gameName: p.name,
+                    version: p.me ? scriptVersion() : ((peerNow && peerNow.v) || atlanticVersion || ''),
+                    fps: p.me ? cleanPresenceStat(userPresenceFps, 1000) : (peerNow && peerNow.f),
+                    ping: p.me ? cleanPresenceStat(watermarkReadPing(), 60000) : (peerNow && peerNow.p)
+                };
             });
             listBody.appendChild(row);
         });
@@ -36656,7 +36892,21 @@ userWindowTabArea.appendChild(userWindowTabBtn);
     var userPresenceLastBeatAt = 0;
     function userPresencePulse() {
         const now = Date.now();
-        if (now - userPresenceLastPingAt >= user_ping_ms) {
+        try {
+            if (userPresenceStarted) {
+                const ws = userPresenceWs;
+                const dead = !ws || (ws.readyState !== 0 && ws.readyState !== 1);
+                const stalled = ws && ws.readyState === 0 && userPresenceConnectAt && (now - userPresenceConnectAt > 8000);
+                const waitingConnAck = ws && ws.readyState === 1 && !userPresenceReady && userPresenceConnectAt && (now - userPresenceConnectAt > 8000);
+                if (dead || stalled || waitingConnAck) {
+                    try { if (ws && (stalled || waitingConnAck)) ws.close(); } catch (_) {}
+                    if (dead || stalled || waitingConnAck) {
+                        if (!ws || ws.readyState !== 0) userPresenceConnect();
+                    }
+                }
+            }
+        } catch (_) {}
+        if (userPresenceReady && now - userPresenceLastPingAt >= user_ping_ms) {
             userPresenceLastPingAt = now;
             userPresencePing();
         }
@@ -36664,6 +36914,9 @@ userWindowTabArea.appendChild(userWindowTabBtn);
             userPresenceLastBeatAt = now;
             userPresenceBeat();
         }
+        try {
+            if (userWindowVisible && (isPanelMenuMode() || userWindowTab === 'atlantic')) renderUserWindow();
+        } catch (_) {}
     }
     function userPresenceTick() {
         if (!userPresenceStarted) return;
@@ -37621,4 +37874,3 @@ userWindowTabArea.appendChild(userWindowTabBtn);
     }, true);
 
 })();
-
