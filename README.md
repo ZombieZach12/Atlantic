@@ -22,4 +22,4 @@ GM_xmlhttpRequest({
     }
 });
 ```
-[![Join our Discord](https://invidget.switchblade.xyz/XCt2EsJRF)](https://discord.gg/XCt2EsJRF)   
+# [Discord](https://discord.gg/XCt2EsJRF)   
