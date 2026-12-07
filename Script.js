@@ -1788,7 +1788,7 @@
     function chatSpamMessage() {
         const link = chatSpamDiscord ? chat_spam_link : '';
         if (chatSpamMode === 'Message') {
-            return '<color=#ffffff>Atlantic:</color> <color=#d3d3d3>Atlantic On Top!</color>' + link;
+            return '<color=#ffffff>atlantic:</color> <color=#d3d3d3>Atlantic On Top!</color>' + link;
         }
         const amount = chat_spam_fade_steps > 1 ? chatSpamFadeStep / (chat_spam_fade_steps - 1) : 0;
         chatSpamFadeStep += chatSpamFadeDir;
@@ -7484,7 +7484,7 @@ void main() {
         };
         gl.getUniformLocation = function (program, name) {
             const loc = origGetUniformLocation(program, name);
-            if (loc && (name === '_Color' || name === '_BaseColor') && !isUiProgram(program)) {
+            if (loc && (name === '_Color' || name === '_BaseColor' || name === '_TintColor') && !isUiProgram(program)) {
                 registerColorLoc(program, loc);
             }
             return loc;
@@ -7717,7 +7717,7 @@ void main() {
                 const marker = colorMarkers.get(loc);
                 if (!marker) continue;
                 const slot = chamsSlotOfMarker(marker, 0);
-                if (slot >= 0) return slot;
+                if (slot >= 0 && chamsEnabledOf(slot) && (chamsShaderStyleOf(slot) || chamsXrayOf(slot))) return slot;
             }
             return -1;
         };
@@ -7732,17 +7732,20 @@ void main() {
             const markerSlot = markerSlotForProgram();
             if (markerSlot >= 0) return markerSlot;
             const tracked = colorState.get(curProg);
-            if (tracked !== undefined && (tracked < 0 ||
-                (chamsEnabledOf(tracked) &&
-                    (chamsShaderStyleOf(tracked) || chamsXrayOf(tracked))))) return tracked;
+            if (tracked !== undefined && tracked >= 0 && chamsEnabledOf(tracked) &&
+                (chamsShaderStyleOf(tracked) || chamsXrayOf(tracked))) return tracked;
             let loc = colorLocByProg.get(curProg);
             if (!loc) {
-                loc = origGetUniformLocation(curProg, '_Color');
+                loc = origGetUniformLocation(curProg, '_Color') || origGetUniformLocation(curProg, '_BaseColor');
                 if (loc) registerColorLoc(curProg, loc);
             }
             let slot = -1;
             if (loc) {
-                try { slot = chamsSlotOfColor(gl.getUniform(curProg, loc), 0); } catch (_) {}
+                try {
+                    const sampled = gl.getUniform(curProg, loc);
+                    slot = chamsSlotOfColor(sampled, 0);
+                    if (slot < 0 && sampled && sampled.length >= 4) slot = chamsSlotOfMarker(sampled, 0);
+                } catch (_) {}
             }
             colorState.set(curProg, slot);
             return slot;
@@ -7756,9 +7759,9 @@ void main() {
                 /^\s*#version 300 es/.test(info.vs) &&
                 /void\s+main\s*\(\s*\)/.test(info.vs) &&
                 info.fs.length > 1500) {
-                const colorLoc = origGetUniformLocation(prog, '_Color');
+                const colorLoc = origGetUniformLocation(prog, '_Color') || origGetUniformLocation(prog, '_BaseColor');
                 if (colorLoc) registerColorLoc(prog, colorLoc);
-                rec = { prog: prog, info: info, colorLoc: colorLoc, twin: undefined };
+                rec = { prog: prog, info: info, colorLoc: colorLoc || null, twin: undefined };
                 handChamsShaderDiagnostics.candidates++;
                 weaponChamsShaderDiagnostics.candidates++;
                 bombChamsShaderDiagnostics.candidates++;
@@ -13457,12 +13460,25 @@ void main() {
     function drawESPRichText(ctx, text, x, y, baseFill, baseShadow) {
         const segs = espRichSegments(text, baseFill);
         if (!segs.length) return;
+        const prevAlign = ctx.textAlign;
+        const prevShadowBlur = ctx.shadowBlur;
+        const prevShadowColor = ctx.shadowColor;
+        const prevFill = ctx.fillStyle;
+        const prevStroke = ctx.strokeStyle;
         ctx.lineWidth = 3;
         if (segs.length === 1 && segs[0].fill === baseFill && segs[0].text === String(text)) {
-            ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(0,0,0,0.82)';
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = 'rgba(0,0,0,0.82)';
             ctx.strokeText(segs[0].text, x, y);
-            ctx.fillStyle = baseFill; ctx.shadowColor = baseShadow; ctx.shadowBlur = 4;
+            ctx.fillStyle = baseFill;
+            ctx.shadowColor = baseShadow;
+            ctx.shadowBlur = 4;
             ctx.fillText(segs[0].text, x, y);
+            ctx.textAlign = prevAlign;
+            ctx.shadowBlur = prevShadowBlur;
+            ctx.shadowColor = prevShadowColor;
+            ctx.fillStyle = prevFill;
+            ctx.strokeStyle = prevStroke;
             return;
         }
         const spriteH = espSpriteFontSize(ctx) * 1.05;
@@ -13471,7 +13487,6 @@ void main() {
         let total = 0;
         for (const w of widths) total += w;
         let px = x - total / 2;
-        const prevAlign = ctx.textAlign;
         ctx.textAlign = 'left';
         for (let i = 0; i < segs.length; i++) {
             const s = segs[i];
@@ -13493,7 +13508,8 @@ void main() {
                 px += widths[i];
                 continue;
             }
-            ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(0,0,0,0.82)';
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = 'rgba(0,0,0,0.82)';
             ctx.strokeText(s.text, px, y);
             ctx.fillStyle = s.fill;
             ctx.shadowColor = s.fill === baseFill ? baseShadow : s.fill;
@@ -13502,6 +13518,10 @@ void main() {
             px += widths[i];
         }
         ctx.textAlign = prevAlign;
+        ctx.shadowBlur = prevShadowBlur;
+        ctx.shadowColor = prevShadowColor;
+        ctx.fillStyle = prevFill;
+        ctx.strokeStyle = prevStroke;
     }
     window.setInterval(refreshRemotePlayerInfo, player_info_refresh_ms);
 
