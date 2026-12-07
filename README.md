@@ -21,3 +21,5 @@ GM_xmlhttpRequest({
         s.remove();
     }
 });
+
+https://discord.gg/XCt2EsJRF
