@@ -7979,6 +7979,27 @@ void main() {
             Math.abs(v[offset + 3] - marker[3]) <= 0.006;
     }
 
+    function chamsFiniteColor(color) {
+        return !!(color && color.length >= 4 && Number.isFinite(color[0]) &&
+            Number.isFinite(color[1]) && Number.isFinite(color[2]) && Number.isFinite(color[3]));
+    }
+
+    function chamsFallbackColor(slot) {
+        try {
+            const rgba = chamsRgbaOf(slot);
+            if (!chamsFiniteColor(rgba)) return null;
+            return [rgba[0], rgba[1], rgba[2], Math.max(0, Math.min(1, rgba[3]))];
+        } catch (_) {
+            return null;
+        }
+    }
+
+    function chamsSubstituteColor(slot) {
+        const visible = chamsVisibleColorFor(slot);
+        const color = chamsFiniteColor(visible) ? visible : chamsFallbackColor(slot);
+        return chamsFiniteColor(color) ? color : null;
+    }
+
     function extraChamsStateOf(slot) {
         return slot === 4 ? chickenChamsState : slot === 5 ? barrelChamsState : null;
     }
@@ -8384,15 +8405,17 @@ void main() {
                     const slot = setColorMarker(loc, data[offset], data[offset + 1], data[offset + 2],
                         data.length > offset + 3 ? data[offset + 3] : 1);
                     colorState.set(program, slot);
-                    if (slot >= 0 && chamsVisibleColorFor(slot)) {
-                        const visible = chamsVisibleColorFor(slot);
-                        colorScratch[0] = visible[0];
-                        colorScratch[1] = visible[1];
-                        colorScratch[2] = visible[2];
-                        colorScratch[3] = visible[3];
-                        out = colorScratch;
-                        uploadOffset = 0;
-                        uploadLength = 4;
+                    if (slot >= 0) {
+                        const color = chamsSubstituteColor(slot);
+                        if (color) {
+                            colorScratch[0] = color[0];
+                            colorScratch[1] = color[1];
+                            colorScratch[2] = color[2];
+                            colorScratch[3] = color[3];
+                            out = colorScratch;
+                            uploadOffset = 0;
+                            uploadLength = 4;
+                        }
                     }
                 }
                 if (mirroredLocs.has(loc)) mirroredValues.set(loc, copyRange(out, uploadOffset, uploadLength));
@@ -8412,9 +8435,11 @@ void main() {
                 if (program && !isUiProgram(program)) {
                     const slot = setColorMarker(loc, x, y, z, w);
                     colorState.set(program, slot);
-                    if (slot >= 0 && chamsVisibleColorFor(slot)) {
-                        const visible = chamsVisibleColorFor(slot);
-                        r = visible[0]; g = visible[1]; b = visible[2]; a = visible[3];
+                    if (slot >= 0) {
+                        const color = chamsSubstituteColor(slot);
+                        if (color) {
+                            r = color[0]; g = color[1]; b = color[2]; a = color[3];
+                        }
                     }
                 }
                 if (mirroredLocs.has(loc)) mirroredValues.set(loc, [r, g, b, a]);
@@ -9087,27 +9112,37 @@ void main() {
     }
 
     function handChamsToLinear(value) {
-        return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+        const n = Number(value);
+        if (!Number.isFinite(n)) return 0;
+        return n <= 0.04045 ? n / 12.92 : Math.pow((n + 0.055) / 1.055, 2.4);
     }
 
     function handChamsToSrgb(value) {
-        return value <= 0.0031308 ? value * 12.92 : 1.055 * Math.pow(value, 1 / 2.4) - 0.055;
+        const n = Number(value);
+        if (!Number.isFinite(n)) return 0;
+        return n <= 0.0031308 ? n * 12.92 : 1.055 * Math.pow(n, 1 / 2.4) - 0.055;
     }
 
     function handChamsComputeColor(scale, alpha, source, useGain) {
         const tone = source || handChamsRgba().slice(0, 3);
+        const gainBase = Number.isFinite(scale) ? scale : 1;
         const out = [];
         for (let i = 0; i < 3; i++) {
-            const gain = useGain ? gcChamsColorGain[i] : 1;
-            const linear = handChamsToLinear(tone[i]) / gain * scale;
+            const gain = useGain ? Number(gcChamsColorGain[i]) : 1;
+            const safeGain = Number.isFinite(gain) && gain > 0 ? gain : 1;
+            const linear = handChamsToLinear(tone[i]) / safeGain * gainBase;
             out.push(Math.min(1, Math.max(0, handChamsToSrgb(linear))));
         }
-        out.push(Math.min(1, Math.max(0, alpha)));
+        const a = Number(alpha);
+        out.push(Math.min(1, Math.max(0, Number.isFinite(a) ? a : 1)));
         return out;
     }
 
     function handChamsWriteColorAt(view, pointer, values) {
         if (!view || !pointer || !values) return;
+        for (let i = 0; i < 4; i++) {
+            if (!Number.isFinite(values[i])) return;
+        }
         for (let i = 0; i < 4; i++) {
             view.setFloat32(pointer + i * 4, Math.fround(values[i]), true);
         }
@@ -9992,27 +10027,37 @@ void main() {
     }
 
     function weaponChamsToLinear(value) {
-        return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+        const n = Number(value);
+        if (!Number.isFinite(n)) return 0;
+        return n <= 0.04045 ? n / 12.92 : Math.pow((n + 0.055) / 1.055, 2.4);
     }
 
     function weaponChamsToSrgb(value) {
-        return value <= 0.0031308 ? value * 12.92 : 1.055 * Math.pow(value, 1 / 2.4) - 0.055;
+        const n = Number(value);
+        if (!Number.isFinite(n)) return 0;
+        return n <= 0.0031308 ? n * 12.92 : 1.055 * Math.pow(n, 1 / 2.4) - 0.055;
     }
 
     function weaponChamsComputeColor(scale, alpha, source, useGain) {
         const tone = source || weaponChamsRgba().slice(0, 3);
+        const gainBase = Number.isFinite(scale) ? scale : 1;
         const out = [];
         for (let i = 0; i < 3; i++) {
-            const gain = useGain ? gcChamsColorGain[i] : 1;
-            const linear = weaponChamsToLinear(tone[i]) / gain * scale;
+            const gain = useGain ? Number(gcChamsColorGain[i]) : 1;
+            const safeGain = Number.isFinite(gain) && gain > 0 ? gain : 1;
+            const linear = weaponChamsToLinear(tone[i]) / safeGain * gainBase;
             out.push(Math.min(1, Math.max(0, weaponChamsToSrgb(linear))));
         }
-        out.push(Math.min(1, Math.max(0, alpha)));
+        const a = Number(alpha);
+        out.push(Math.min(1, Math.max(0, Number.isFinite(a) ? a : 1)));
         return out;
     }
 
     function weaponChamsWriteColorAt(view, pointer, values) {
         if (!view || !pointer || !values) return;
+        for (let i = 0; i < 4; i++) {
+            if (!Number.isFinite(values[i])) return;
+        }
         for (let i = 0; i < 4; i++) {
             view.setFloat32(pointer + i * 4, Math.fround(values[i]), true);
         }
@@ -10919,27 +10964,37 @@ void main() {
     }
 
     function bombChamsToLinear(value) {
-        return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+        const n = Number(value);
+        if (!Number.isFinite(n)) return 0;
+        return n <= 0.04045 ? n / 12.92 : Math.pow((n + 0.055) / 1.055, 2.4);
     }
 
     function bombChamsToSrgb(value) {
-        return value <= 0.0031308 ? value * 12.92 : 1.055 * Math.pow(value, 1 / 2.4) - 0.055;
+        const n = Number(value);
+        if (!Number.isFinite(n)) return 0;
+        return n <= 0.0031308 ? n * 12.92 : 1.055 * Math.pow(n, 1 / 2.4) - 0.055;
     }
 
     function bombChamsComputeColor(scale, alpha, source, useGain) {
         const tone = source || bombChamsRgba().slice(0, 3);
+        const gainBase = Number.isFinite(scale) ? scale : 1;
         const out = [];
         for (let i = 0; i < 3; i++) {
-            const gain = useGain ? gcChamsColorGain[i] : 1;
-            const linear = bombChamsToLinear(tone[i]) / gain * scale;
+            const gain = useGain ? Number(gcChamsColorGain[i]) : 1;
+            const safeGain = Number.isFinite(gain) && gain > 0 ? gain : 1;
+            const linear = bombChamsToLinear(tone[i]) / safeGain * gainBase;
             out.push(Math.min(1, Math.max(0, bombChamsToSrgb(linear))));
         }
-        out.push(Math.min(1, Math.max(0, alpha)));
+        const a = Number(alpha);
+        out.push(Math.min(1, Math.max(0, Number.isFinite(a) ? a : 1)));
         return out;
     }
 
     function bombChamsWriteColorAt(view, pointer, values) {
         if (!view || !pointer || !values) return;
+        for (let i = 0; i < 4; i++) {
+            if (!Number.isFinite(values[i])) return;
+        }
         for (let i = 0; i < 4; i++) {
             view.setFloat32(pointer + i * 4, Math.fround(values[i]), true);
         }
@@ -11854,27 +11909,37 @@ void main() {
     }
 
     function playerChamsToLinear(value) {
-        return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+        const n = Number(value);
+        if (!Number.isFinite(n)) return 0;
+        return n <= 0.04045 ? n / 12.92 : Math.pow((n + 0.055) / 1.055, 2.4);
     }
 
     function playerChamsToSrgb(value) {
-        return value <= 0.0031308 ? value * 12.92 : 1.055 * Math.pow(value, 1 / 2.4) - 0.055;
+        const n = Number(value);
+        if (!Number.isFinite(n)) return 0;
+        return n <= 0.0031308 ? n * 12.92 : 1.055 * Math.pow(n, 1 / 2.4) - 0.055;
     }
 
     function playerChamsComputeColor(scale, alpha, source, useGain) {
         const tone = source || playerChamsRgba().slice(0, 3);
+        const gainBase = Number.isFinite(scale) ? scale : 1;
         const out = [];
         for (let i = 0; i < 3; i++) {
-            const gain = useGain ? gcChamsColorGain[i] : 1;
-            const linear = playerChamsToLinear(tone[i]) / gain * scale;
+            const gain = useGain ? Number(gcChamsColorGain[i]) : 1;
+            const safeGain = Number.isFinite(gain) && gain > 0 ? gain : 1;
+            const linear = playerChamsToLinear(tone[i]) / safeGain * gainBase;
             out.push(Math.min(1, Math.max(0, playerChamsToSrgb(linear))));
         }
-        out.push(Math.min(1, Math.max(0, alpha)));
+        const a = Number(alpha);
+        out.push(Math.min(1, Math.max(0, Number.isFinite(a) ? a : 1)));
         return out;
     }
 
     function playerChamsWriteColorAt(view, pointer, values) {
         if (!view || !pointer || !values) return;
+        for (let i = 0; i < 4; i++) {
+            if (!Number.isFinite(values[i])) return;
+        }
         for (let i = 0; i < 4; i++) {
             view.setFloat32(pointer + i * 4, Math.fround(values[i]), true);
         }
