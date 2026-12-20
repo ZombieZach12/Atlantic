@@ -22,6 +22,9 @@
         aimVisibleOnly: false,
         airJump: false,
         aimFov: 165,
+        autoHeal: false,
+        autoHealAmount: 1000,
+        autoHealDelayMs: 10,
         betterMainMenu: true,
         cameraFovEnabled: false,
         cameraFovValue: 90,
@@ -31,6 +34,7 @@
         flySpeedScale: 1.0,
         freePurchases: false,
         menuDingEnabled: true,
+        menuDingVolume: 0.1,
         pointsGeneratorEnabled: false,
         profanityChatBypassEnabled: true,
         randomScoreEnabled: false,
@@ -39,6 +43,7 @@
         airStrafe: false,
         airStrafeDynamic: true,
         airStrafeSpeed: 0,
+        airStrafeTargetSpeed: 18,
         alwaysAllowMovement: false,
         alwaysAllowShooting: false,
         antiFlashbang: false,
@@ -73,6 +78,9 @@
         burst: false,
         burstAmmoOverrideEnabled: false,
         burstAmmoPerShot: 5,
+        burstAmmoPerShotMin: 2,
+        burstAmmoPerShotMax: 100,
+        burstAmmoPerShotStep: 1,
         chatSpamDelay: 3000,
         chatSpamDiscord: true,
         chatSpamMode: 'Promotion',
@@ -137,6 +145,9 @@
         hitboxScale: 1.6,
         hitboxTeamCheck: true,
         hudPositions: null,
+        longJumpDistance: 25,
+        maxHealthBoost: false,
+        maxHealthValue: 300,
         instantDefuse: false,
         instantPlant: false,
         instantReload: false,
@@ -166,10 +177,12 @@
         playerEspStyle: 'corner',
         pointsGeneratorAmount: 100,
         pointsGeneratorIntervalMs: 1000,
+        pointsGeneratorMode: ['score'],
         preventScoreEnabled: false,
         randomScoreIntervalMs: 1000,
         randomScoreMax: 1000,
         randomScoreMin: 0,
+        randomScoreMode: ['score'],
         rapidFire: false,
         rapidFireFullAuto: true,
         raycastSilentAimbot: false,
@@ -197,6 +210,7 @@
         teamESP: false,
         teamESPColor: null,
         thirdPerson: false,
+        tracerLifetimeMs: 140,
         tpAura: false,
         tpAuraTargetCheck: false,
         tpAuraTeamCheck: true,
@@ -239,8 +253,125 @@
         customCrosshairGap: 4,
         customCrosshairGapMin: 0,
         customCrosshairGapMax: 12,
-        customCrosshairDot: false
+        customCrosshairDot: false,
+        boostSpeedMultiplier: 1.6,
+        mainWindowTab: 'Combat',
+        drunk: false,
+        hideEnabled: false,
+        hiddenModCategories: Object.freeze(['Settings']),
+        keybinds: Object.freeze({}),
+        autoPurchaseKnownNames: Object.freeze({
+            main: Object.freeze([]),
+            secondary: Object.freeze([]),
+            misc: Object.freeze([]),
+            grenade: Object.freeze([])
+        }),
+        betterMainMenuItems: Object.freeze({
+            discord: true, news: true, privacy: true, terms: true,
+            legion: true, googlePlay: true, freeCrates: true
+        }),
+        handChamsPalette: 0,
+        handChamsGradientMode: 'accent',
+        handChamsGradA: '#ff4d8c',
+        handChamsGradB: '#4dd1ff',
+        handChamsSpeed: 1,
+        handChamsScale: 1,
+        weaponChamsPalette: 0,
+        weaponChamsGradientMode: 'accent',
+        weaponChamsGradA: '#ff4d8c',
+        weaponChamsGradB: '#4dd1ff',
+        weaponChamsSpeed: 1,
+        weaponChamsScale: 1,
+        bombChamsPalette: 0,
+        bombChamsGradientMode: 'accent',
+        bombChamsGradA: '#ff4d8c',
+        bombChamsGradB: '#4dd1ff',
+        bombChamsSpeed: 1,
+        bombChamsScale: 1,
+        playerChamsPalette: 0,
+        playerChamsGradientMode: 'accent',
+        playerChamsGradA: '#ff4d8c',
+        playerChamsGradB: '#4dd1ff',
+        playerChamsSpeed: 1,
+        playerChamsScale: 1,
+        chickenChamsEnabled: false,
+        chickenChamsColor: null,
+        chickenChamsStyle: 'plastic',
+        chickenChamsOpacity: 100,
+        chickenChamsXray: true,
+        chickenChamsPalette: 0,
+        chickenChamsGradientMode: 'accent',
+        chickenChamsGradA: '#ff4d8c',
+        chickenChamsGradB: '#4dd1ff',
+        chickenChamsSpeed: 1,
+        chickenChamsScale: 1,
+        barrelChamsEnabled: false,
+        barrelChamsColor: null,
+        barrelChamsStyle: 'plastic',
+        barrelChamsOpacity: 100,
+        barrelChamsXray: true,
+        barrelChamsPalette: 0,
+        barrelChamsGradientMode: 'accent',
+        barrelChamsGradA: '#ff4d8c',
+        barrelChamsGradB: '#4dd1ff',
+        barrelChamsSpeed: 1,
+        barrelChamsScale: 1,
+        theme: null,
+        watermarkPositionV2: true,
+        schema: 2,
+        sliderRanges: Object.freeze({
+            aimFov: { min: 10, max: 500, step: 5 },
+            aimStrength: { min: 0, max: 100, step: 1 },
+            silentAimbotFov: { min: 10, max: 500, step: 5 },
+            autoHealAmount: { min: 1, max: 999999, step: 1 },
+            autoHealDelayMs: { min: 1, max: 300, step: 1 },
+            maxHealthValue: { min: 100, max: 999999, step: 1 },
+            burstAmmoPerShot: { min: 2, max: 100, step: 1 },
+            fovRadius: { min: 10, max: 500, step: 5 },
+            fovThickness: { min: 1, max: 8, step: 1 },
+            hitboxScale: { min: 1, max: 250, step: 0.05 },
+            flySpeedScale: { min: 0.5, max: 3, step: 0.1 },
+            boostSpeed: { min: 1.1, max: 3, step: 0.1 },
+            airStrafeSpeed: { min: 5, max: 35, step: 1 },
+            gravityScale: { min: 0, max: 2, step: 0.05 },
+            fakeLagDelayMs: { min: 10, max: 3000, step: 10 },
+            longJumpDistance: { min: 5, max: 35, step: 1 },
+            tracerLifetimeMs: { min: 50, max: 3000, step: 10 },
+            drunkAlpha: { min: 0, max: 100, step: 1 },
+            drunkWobbleStrength: { min: 0, max: 100, step: 1 },
+            cameraFovValue: { min: 20, max: 130, step: 1 },
+            loopInspectDelayMs: { min: 0, max: 10000, step: 100 },
+            customCursorThickness: { min: 1, max: 8, step: 1 },
+            customCrosshairThickness: { min: 0, max: 8, step: 1 },
+            customCrosshairLength: { min: 0, max: 20, step: 1 },
+            customCrosshairGap: { min: 0, max: 12, step: 1 },
+            chamsOpacity: { min: 0, max: 100, step: 1 },
+            chamsShaderSpeed: { min: 0, max: 300, step: 5 },
+            chamsShaderScale: { min: 25, max: 400, step: 5 },
+            chickenSpawnCount: { min: 1, max: 50, step: 1 },
+            pointsGeneratorAmount: { min: 1, max: 2147483647, step: 1 },
+            pointsGeneratorIntervalMs: { min: 10, max: 60000, step: 10 },
+            randomScore: { min: -2147483647, max: 2147483647, step: 1 },
+            randomScoreIntervalMs: { min: 10, max: 60000, step: 10 },
+            spinbotSpeed: { min: 1, max: 13, step: 1 },
+            flashbangIntervalMs: { min: 10, max: 5000, step: 5 },
+            chatSpamDelay: { min: 10, max: 3000, step: 1 },
+            spinningLogoSpeed: { min: 0.1, max: 3, step: 0.1 },
+            toggleFillSize: { min: 0, max: 100, step: 1 },
+            darkenAlpha: { min: 0, max: 100, step: 1 },
+            blurStrength: { min: 1, max: 40, step: 1 },
+            menuDingVolumePercent: { min: 0, max: 100, step: 1 }
+        })
     });
+
+    function createDefaultAutoPurchaseKnownNames() {
+        return {
+            main: SETTINGS_DEFAULTS.autoPurchaseKnownNames.main.slice(),
+            secondary: SETTINGS_DEFAULTS.autoPurchaseKnownNames.secondary.slice(),
+            misc: SETTINGS_DEFAULTS.autoPurchaseKnownNames.misc.slice(),
+            grenade: SETTINGS_DEFAULTS.autoPurchaseKnownNames.grenade.slice()
+        };
+    }
 
     var atlantic_default_version = '1.7-Dev';
     var currentScriptVersion = (typeof GM_info !== 'undefined' && GM_info && GM_info.script)
@@ -621,18 +752,21 @@
     let handChamsStyle = SETTINGS_DEFAULTS.handChamsStyle;
     let handChamsOpacity = SETTINGS_DEFAULTS.handChamsOpacity;
 
+    function createChamsShaderSettings(prefix) {
+        return {
+            speed: SETTINGS_DEFAULTS[prefix + 'Speed'],
+            palette: SETTINGS_DEFAULTS[prefix + 'Palette'],
+            scale: SETTINGS_DEFAULTS[prefix + 'Scale'],
+            gradMode: SETTINGS_DEFAULTS[prefix + 'GradientMode'],
+            gradA: handChamsHexToArray(SETTINGS_DEFAULTS[prefix + 'GradA'], [1, 0.3, 0.55]),
+            gradB: handChamsHexToArray(SETTINGS_DEFAULTS[prefix + 'GradB'], [0.3, 0.82, 1])
+        };
+    }
 
     let gcChamsColorGain = [0.5014, 1.2799, 0.9823];
     let gcChamsShadeGain = 0.72;
 
-    let handChamsShaderSettings = {
-        speed: 1,
-        palette: 0,
-        scale: 1,
-        gradMode: 'accent',
-        gradA: [1, 0.3, 0.55],
-        gradB: [0.3, 0.82, 1]
-    };
+    let handChamsShaderSettings = createChamsShaderSettings('handChams');
     let handChamsShaderGeneration = 0;
     let handChamsColorGeneration = 0;
     let handChamsMagicColor = null;
@@ -646,14 +780,7 @@
     let weaponChamsColor = SETTINGS_DEFAULTS.weaponChamsColor;
     let weaponChamsStyle = SETTINGS_DEFAULTS.weaponChamsStyle;
     let weaponChamsOpacity = SETTINGS_DEFAULTS.weaponChamsOpacity;
-    let weaponChamsShaderSettings = {
-        speed: 1,
-        palette: 0,
-        scale: 1,
-        gradMode: 'accent',
-        gradA: [1, 0.3, 0.55],
-        gradB: [0.3, 0.82, 1]
-    };
+    let weaponChamsShaderSettings = createChamsShaderSettings('weaponChams');
     let weaponChamsShaderGeneration = 0;
     let weaponChamsColorGeneration = 0;
     let weaponChamsMagicColor = null;
@@ -669,14 +796,7 @@
     let bombChamsStyle = SETTINGS_DEFAULTS.bombChamsStyle;
     let bombChamsOpacity = SETTINGS_DEFAULTS.bombChamsOpacity;
     let bombChamsXray = SETTINGS_DEFAULTS.bombChamsXray;
-    let bombChamsShaderSettings = {
-        speed: 1,
-        palette: 0,
-        scale: 1,
-        gradMode: 'accent',
-        gradA: [1, 0.3, 0.55],
-        gradB: [0.3, 0.82, 1]
-    };
+    let bombChamsShaderSettings = createChamsShaderSettings('bombChams');
     let bombChamsShaderGeneration = 0;
     let bombChamsColorGeneration = 0;
     let bombChamsMagicColor = null;
@@ -692,14 +812,7 @@
     let playerChamsStyle = SETTINGS_DEFAULTS.playerChamsStyle;
     let playerChamsOpacity = SETTINGS_DEFAULTS.playerChamsOpacity;
     let playerChamsXray = SETTINGS_DEFAULTS.playerChamsXray;
-    let playerChamsShaderSettings = {
-        speed: 1,
-        palette: 0,
-        scale: 1,
-        gradMode: 'accent',
-        gradA: [1, 0.3, 0.55],
-        gradB: [0.3, 0.82, 1]
-    };
+    let playerChamsShaderSettings = createChamsShaderSettings('playerChams');
     let playerChamsShaderGeneration = 0;
     let playerChamsColorGeneration = 0;
     let playerChamsMagicColor = null;
@@ -710,17 +823,14 @@
         reason: '', match: '', xrayDraws: 0, xrayReason: ''
     };
 
-    function extraChamsFreshState(color) {
+    function extraChamsFreshState(prefix) {
         return {
-            enabled: false,
-            color: color || null,
-            style: 'plastic',
-            opacity: 100,
-            xray: true,
-            settings: {
-                speed: 1, palette: 0, scale: 1, gradMode: 'accent',
-                gradA: [1, 0.3, 0.55], gradB: [0.3, 0.82, 1]
-            },
+            enabled: SETTINGS_DEFAULTS[prefix + 'Enabled'],
+            color: SETTINGS_DEFAULTS[prefix + 'Color'],
+            style: SETTINGS_DEFAULTS[prefix + 'Style'],
+            opacity: SETTINGS_DEFAULTS[prefix + 'Opacity'],
+            xray: SETTINGS_DEFAULTS[prefix + 'Xray'],
+            settings: createChamsShaderSettings(prefix),
             shaderGeneration: 0,
             colorGeneration: 0,
             magicColor: null,
@@ -761,8 +871,8 @@
             hadScene: false
         };
     }
-    const chickenChamsState = extraChamsFreshState(null);
-    const barrelChamsState = extraChamsFreshState(null);
+    const chickenChamsState = extraChamsFreshState('chickenChams');
+    const barrelChamsState = extraChamsFreshState('barrelChams');
 
     let raycastSilentAimbot = SETTINGS_DEFAULTS.raycastSilentAimbot;
     let silentAimbotTeamCheck = SETTINGS_DEFAULTS.silentAimbotTeamCheck;
@@ -815,16 +925,16 @@
     let cameraFovValue = SETTINGS_DEFAULTS.cameraFovValue;
     let loopInspect = SETTINGS_DEFAULTS.loopInspect;
     let loopInspectDelayMs = SETTINGS_DEFAULTS.loopInspectDelayMs;
-    const loop_inspect_delay_limit_ms = 10000;
+    const loop_inspect_delay_limit_ms = SETTINGS_DEFAULTS.sliderRanges.loopInspectDelayMs.max;
     let invisibility = SETTINGS_DEFAULTS.invisibility;
     let fakeLag = SETTINGS_DEFAULTS.fakeLag;
     let fakeLagMode = SETTINGS_DEFAULTS.fakeLagMode;
     let fakeLagDelayMs = SETTINGS_DEFAULTS.fakeLagDelayMs;
     const fakelag_modes = ['Infinite', 'Timed'];
     const fakelag_mode_default = SETTINGS_DEFAULTS.fakeLagMode;
-    const fakelag_delay_min_ms = 10;
-    const fakelag_delay_max_ms = 3000;
-    const fakelag_delay_step_ms = 10;
+    const fakelag_delay_min_ms = SETTINGS_DEFAULTS.sliderRanges.fakeLagDelayMs.min;
+    const fakelag_delay_max_ms = SETTINGS_DEFAULTS.sliderRanges.fakeLagDelayMs.max;
+    const fakelag_delay_step_ms = SETTINGS_DEFAULTS.sliderRanges.fakeLagDelayMs.step;
     const fakelag_delay_default_ms = SETTINGS_DEFAULTS.fakeLagDelayMs;
     let aimbot = SETTINGS_DEFAULTS.aimbot;
     let noRecoil = SETTINGS_DEFAULTS.noRecoil;
@@ -864,11 +974,11 @@
     let gravity = SETTINGS_DEFAULTS.gravity;
     let gravityScale = SETTINGS_DEFAULTS.gravityScale;
     let pointsGeneratorEnabled = SETTINGS_DEFAULTS.pointsGeneratorEnabled;
-    let pointsGeneratorMode = ['score'];
+    let pointsGeneratorMode = SETTINGS_DEFAULTS.pointsGeneratorMode.slice();
     let pointsGeneratorAmount = SETTINGS_DEFAULTS.pointsGeneratorAmount;
     let pointsGeneratorIntervalMs = SETTINGS_DEFAULTS.pointsGeneratorIntervalMs;
     let randomScoreEnabled = SETTINGS_DEFAULTS.randomScoreEnabled;
-    let randomScoreMode = ['score'];
+    let randomScoreMode = SETTINGS_DEFAULTS.randomScoreMode.slice();
     let randomScoreMin = SETTINGS_DEFAULTS.randomScoreMin;
     let randomScoreMax = SETTINGS_DEFAULTS.randomScoreMax;
     let randomScoreIntervalMs = SETTINGS_DEFAULTS.randomScoreIntervalMs;
@@ -893,7 +1003,7 @@
     let autoPurchaseFirstSeenAt = 0;
     let autoPurchaseLastAttemptAt = 0;
     let autoPurchaseItems = { main: [], secondary: [], misc: [], grenade: [] };
-    let autoPurchaseKnownNames = { main: [], secondary: [], misc: [], grenade: [] };
+    let autoPurchaseKnownNames = createDefaultAutoPurchaseKnownNames();
     let autoPurchaseOptionSignatures = { main: '', secondary: '', misc: '', grenade: '', grenade2: '' };
     let autoPurchasePurchased = new Set();
     let autoPurchaseOptionsAt = 0;
@@ -916,19 +1026,19 @@
     let scopeForcedSetupChildren = [];
     let scopeOverlayErrorAt = 0;
     const scopeOverlayStatus = { state: 'Default', active: false, mask: 0, children: 0, lastError: '' };
-    let health_auto_heal = false;
-    let health_auto_heal_amount = 1000;
-    let health_auto_heal_delay_ms = 10;
+    let health_auto_heal = SETTINGS_DEFAULTS.autoHeal;
+    let health_auto_heal_amount = SETTINGS_DEFAULTS.autoHealAmount;
+    let health_auto_heal_delay_ms = SETTINGS_DEFAULTS.autoHealDelayMs;
     let flashbangEnabled = SETTINGS_DEFAULTS.flashbangEnabled;
     let flashbangMuteSound = SETTINGS_DEFAULTS.flashbangMuteSound;
     let flashbangIntervalMs = SETTINGS_DEFAULTS.flashbangIntervalMs;
-    let health_max_boost = false;
-    let health_max_value = 300;
-    const health_max_value_limit = 999999;
-    const health_auto_heal_amount_min = 1;
-    const health_auto_heal_amount_max = 999999;
-    const health_auto_heal_delay_ms_min = 1;
-    const health_auto_heal_delay_ms_max = 300;
+    let health_max_boost = SETTINGS_DEFAULTS.maxHealthBoost;
+    let health_max_value = SETTINGS_DEFAULTS.maxHealthValue;
+    const health_max_value_limit = SETTINGS_DEFAULTS.sliderRanges.maxHealthValue.max;
+    const health_auto_heal_amount_min = SETTINGS_DEFAULTS.sliderRanges.autoHealAmount.min;
+    const health_auto_heal_amount_max = SETTINGS_DEFAULTS.sliderRanges.autoHealAmount.max;
+    const health_auto_heal_delay_ms_min = SETTINGS_DEFAULTS.sliderRanges.autoHealDelayMs.min;
+    const health_auto_heal_delay_ms_max = SETTINGS_DEFAULTS.sliderRanges.autoHealDelayMs.max;
     let spinbot = SETTINGS_DEFAULTS.spinbot;
     let spinbotSpeed = SETTINGS_DEFAULTS.spinbotSpeed;
     let upsideDown = SETTINGS_DEFAULTS.upsideDown;
@@ -997,7 +1107,7 @@
     let watermarkShowSeconds = SETTINGS_DEFAULTS.watermarkShowSeconds;
     let watermarkShowPing = SETTINGS_DEFAULTS.watermarkShowPing;
     let watermarkShowFps = SETTINGS_DEFAULTS.watermarkShowFps;
-    let hideHudEnabled = false;
+    let hideHudEnabled = SETTINGS_DEFAULTS.hideEnabled;
     let hideHudFps = SETTINGS_DEFAULTS.hideHudFps;
     let hideHudPing = SETTINGS_DEFAULTS.hideHudPing;
     let hideHudRegion = SETTINGS_DEFAULTS.hideHudRegion;
@@ -1045,7 +1155,7 @@
     const hide_hud_apply_ms = 16;
     const hide_hud_fake_string_offset = 1280;
     let menuCategoryNames = [];
-    const mod_list_default_hidden_categories = ['Settings'];
+    const mod_list_default_hidden_categories = SETTINGS_DEFAULTS.hiddenModCategories;
     const vector_menu_category_list = ['Combat', 'Movement', 'Visual', 'Misc', 'Settings'];
     function vectorMenuCategories() {
         return (menuCategoryNames && menuCategoryNames.length) ? menuCategoryNames : vector_menu_category_list;
@@ -1075,15 +1185,7 @@
     const fpsStabilityTables = [];
     let bulletTracers = SETTINGS_DEFAULTS.bulletTracers;
     let betterMainMenu = SETTINGS_DEFAULTS.betterMainMenu;
-    const better_main_menu_item_defaults = Object.freeze({
-        discord: true,
-        news: true,
-        privacy: true,
-        terms: true,
-        legion: true,
-        googlePlay: true,
-        freeCrates: true
-    });
+    const better_main_menu_item_defaults = SETTINGS_DEFAULTS.betterMainMenuItems;
     let betterMainMenuItems = Object.assign({}, better_main_menu_item_defaults);
 
     let fovCircle = SETTINGS_DEFAULTS.fovCircle;
@@ -2040,7 +2142,7 @@
     let chatSpamSent = 0;
     let chatSpamFadeStep = 0;
     let chatSpamFadeDir = 1;
-    const chat_spam_min_interval_ms = 10;
+    const chat_spam_min_interval_ms = SETTINGS_DEFAULTS.sliderRanges.chatSpamDelay.min;
     const chat_spam_backoff_base_ms = 100;
     const chat_spam_max_backoff_ms = 5000;
     const chat_spam_socket_retry_ms = 1000;
@@ -2429,6 +2531,17 @@
             paramTypes.some(type => type !== 'i32' && type !== 'f32')) {
             throw new TypeError('Invalid callback parameter types.');
         }
+        const safeCallback = (...args) => {
+            try {
+                const result = callback(...args);
+                if (!returnsInteger) return undefined;
+                const numeric = Number(result);
+                return Number.isFinite(numeric) ? (numeric | 0) : 0;
+            } catch (error) {
+                try { AtlanticRememberError('Native callback', error); } catch (_) {}
+                return returnsInteger ? 0 : undefined;
+            }
+        };
         const signature = `${parameterCount}:${returnsInteger ? 'i32' : 'void'}:${paramTypes.join(',')}`;
         let compiled = cleanCallbackModules.get(signature);
         if (!compiled) {
@@ -2479,7 +2592,7 @@
             cleanCallbackModules.set(signature, compiled);
         }
 
-        return new WebAssembly.Instance(compiled, { Atlantic: { step: callback } });
+        return new WebAssembly.Instance(compiled, { Atlantic: { step: safeCallback } });
     }
 
     const AtlanticLocalDiagnostic = {
@@ -2504,27 +2617,31 @@
     class SafeDataView {
         constructor(view) {
             this._raw = view;
-            this.buffer = view.buffer;
-            this.byteOffset = view.byteOffset;
-            this.byteLength = view.byteLength;
+            try { this.buffer = view.buffer; } catch (_) { this.buffer = null; }
+            try { this.byteOffset = view.byteOffset; } catch (_) { this.byteOffset = 0; }
+            try { this.byteLength = view.byteLength; } catch (_) { this.byteLength = 0; }
         }
         _rawView() { return this._raw; }
-        getInt8(o) { const r = this._raw; if (o >= 0 && o + 1 <= r.byteLength) { try { return r.getInt8(o); } catch (_) {} } return 0; }
-        getUint8(o) { const r = this._raw; if (o >= 0 && o + 1 <= r.byteLength) { try { return r.getUint8(o); } catch (_) {} } return 0; }
-        getInt16(o, le) { const r = this._raw; if (o >= 0 && o + 2 <= r.byteLength) { try { return r.getInt16(o, le); } catch (_) {} } return 0; }
-        getUint16(o, le) { const r = this._raw; if (o >= 0 && o + 2 <= r.byteLength) { try { return r.getUint16(o, le); } catch (_) {} } return 0; }
-        getInt32(o, le) { const r = this._raw; if (o >= 0 && o + 4 <= r.byteLength) { try { return r.getInt32(o, le); } catch (_) {} } return 0; }
-        getUint32(o, le) { const r = this._raw; if (o >= 0 && o + 4 <= r.byteLength) { try { return r.getUint32(o, le); } catch (_) {} } return 0; }
-        getFloat32(o, le) { const r = this._raw; if (o >= 0 && o + 4 <= r.byteLength) { try { return r.getFloat32(o, le); } catch (_) {} } return 0; }
-        getFloat64(o, le) { const r = this._raw; if (o >= 0 && o + 8 <= r.byteLength) { try { return r.getFloat64(o, le); } catch (_) {} } return 0; }
-        setInt8(o, v) { const r = this._raw; if (o >= 0 && o + 1 <= r.byteLength) { try { r.setInt8(o, v); } catch (_) {} } }
-        setUint8(o, v) { const r = this._raw; if (o >= 0 && o + 1 <= r.byteLength) { try { r.setUint8(o, v); } catch (_) {} } }
-        setInt16(o, v, le) { const r = this._raw; if (o >= 0 && o + 2 <= r.byteLength) { try { r.setInt16(o, v, le); } catch (_) {} } }
-        setUint16(o, v, le) { const r = this._raw; if (o >= 0 && o + 2 <= r.byteLength) { try { r.setUint16(o, v, le); } catch (_) {} } }
-        setInt32(o, v, le) { const r = this._raw; if (o >= 0 && o + 4 <= r.byteLength) { try { r.setInt32(o, v, le); } catch (_) {} } }
-        setUint32(o, v, le) { const r = this._raw; if (o >= 0 && o + 4 <= r.byteLength) { try { r.setUint32(o, v, le); } catch (_) {} } }
-        setFloat32(o, v, le) { const r = this._raw; if (o >= 0 && o + 4 <= r.byteLength) { try { r.setFloat32(o, v, le); } catch (_) {} } }
-        setFloat64(o, v, le) { const r = this._raw; if (o >= 0 && o + 8 <= r.byteLength) { try { r.setFloat64(o, v, le); } catch (_) {} } }
+        _valid(o, size) {
+            if (!Number.isFinite(o) || o < 0) return false;
+            try { return o + size <= this._raw.byteLength; } catch (_) { return false; }
+        }
+        getInt8(o) { const r = this._raw; if (this._valid(o, 1)) { try { return r.getInt8(o); } catch (_) {} } return 0; }
+        getUint8(o) { const r = this._raw; if (this._valid(o, 1)) { try { return r.getUint8(o); } catch (_) {} } return 0; }
+        getInt16(o, le) { const r = this._raw; if (this._valid(o, 2)) { try { return r.getInt16(o, le); } catch (_) {} } return 0; }
+        getUint16(o, le) { const r = this._raw; if (this._valid(o, 2)) { try { return r.getUint16(o, le); } catch (_) {} } return 0; }
+        getInt32(o, le) { const r = this._raw; if (this._valid(o, 4)) { try { return r.getInt32(o, le); } catch (_) {} } return 0; }
+        getUint32(o, le) { const r = this._raw; if (this._valid(o, 4)) { try { return r.getUint32(o, le); } catch (_) {} } return 0; }
+        getFloat32(o, le) { const r = this._raw; if (this._valid(o, 4)) { try { return r.getFloat32(o, le); } catch (_) {} } return 0; }
+        getFloat64(o, le) { const r = this._raw; if (this._valid(o, 8)) { try { return r.getFloat64(o, le); } catch (_) {} } return 0; }
+        setInt8(o, v) { const r = this._raw; if (this._valid(o, 1)) { try { r.setInt8(o, v); } catch (_) {} } }
+        setUint8(o, v) { const r = this._raw; if (this._valid(o, 1)) { try { r.setUint8(o, v); } catch (_) {} } }
+        setInt16(o, v, le) { const r = this._raw; if (this._valid(o, 2)) { try { r.setInt16(o, v, le); } catch (_) {} } }
+        setUint16(o, v, le) { const r = this._raw; if (this._valid(o, 2)) { try { r.setUint16(o, v, le); } catch (_) {} } }
+        setInt32(o, v, le) { const r = this._raw; if (this._valid(o, 4)) { try { r.setInt32(o, v, le); } catch (_) {} } }
+        setUint32(o, v, le) { const r = this._raw; if (this._valid(o, 4)) { try { r.setUint32(o, v, le); } catch (_) {} } }
+        setFloat32(o, v, le) { const r = this._raw; if (this._valid(o, 4)) { try { r.setFloat32(o, v, le); } catch (_) {} } }
+        setFloat64(o, v, le) { const r = this._raw; if (this._valid(o, 8)) { try { r.setFloat64(o, v, le); } catch (_) {} } }
     }
     function makeSafeDataView(view) {
         if (!view || view instanceof SafeDataView) return view;
@@ -2682,9 +2799,11 @@
     }
 
     const menu_ding_max_volume = 0.1;
-    const menu_ding_default_percent = 100;
+    const menu_ding_default_percent = Math.round(
+        SETTINGS_DEFAULTS.menuDingVolume / menu_ding_max_volume * 100
+    );
     let menuDingEnabled = SETTINGS_DEFAULTS.menuDingEnabled;
-    let menuDingVolume = (menu_ding_default_percent / 100) * menu_ding_max_volume;
+    let menuDingVolume = SETTINGS_DEFAULTS.menuDingVolume;
 
     function menuDingAudible() {
         return menuDingEnabled && menuDingVolume > 0;
@@ -2701,6 +2820,8 @@
         let lastPlayedAt = -Infinity;
         let lastCloseAt = -Infinity;
         let lastPreviewAt = -Infinity;
+        const controlRequestIds = Object.create(null);
+        const controlLastPlayedAt = Object.create(null);
 
         function getContext() {
             if (!menuDingAudible()) return null;
@@ -2850,6 +2971,56 @@
             } catch (_) { }
         }
 
+        function playControl(kind, value) {
+            if (!menuDingAudible() || document.hidden) return;
+            const now = performance.now();
+            const interval = kind === 'slider' || kind === 'color' ? 70 : 45;
+            if (now - (controlLastPlayedAt[kind] || -Infinity) < interval) return;
+            controlLastPlayedAt[kind] = now;
+            const request = (controlRequestIds[kind] || 0) + 1;
+            controlRequestIds[kind] = request;
+
+            Promise.resolve().then(async function () {
+                const ctx = getContext();
+                if (!ctx) return;
+                if (ctx.state !== 'running') await ctx.resume();
+                if (controlRequestIds[kind] !== request ||
+                    ctx.state !== 'running' || document.hidden || !menuDingAudible()) return;
+
+                const start = ctx.currentTime + 0.005;
+                const volume = Math.min(menu_ding_max_volume, Math.max(0, menuDingVolume)) * 0.32;
+                if (kind === 'toggle-on') {
+                    tone(ctx, start, 659.25, volume, 0.11);
+                    tone(ctx, start + 0.065, 987.77, volume * 0.8, 0.13);
+                } else if (kind === 'toggle-off') {
+                    tone(ctx, start, 523.25, volume, 0.12);
+                    tone(ctx, start + 0.065, 349.23, volume * 0.8, 0.14);
+                } else if (kind === 'slider') {
+                    const position = Math.max(0, Math.min(1, Number(value) || 0));
+                    tone(ctx, start, 520 + position * 300, volume * 0.7, 0.06);
+                } else if (kind === 'dropdown-open') {
+                    tone(ctx, start, 587.33, volume, 0.1);
+                    tone(ctx, start + 0.055, 880, volume * 0.75, 0.12);
+                } else if (kind === 'dropdown-close') {
+                    softToneSweep(ctx, start, 880, 587.33, volume * 0.8, 0.12);
+                } else if (kind === 'dropdown-select') {
+                    tone(ctx, start, 1046.5, volume * 0.8, 0.09);
+                } else if (kind === 'colorpicker-open') {
+                    tone(ctx, start, 392, volume * 0.75, 0.12);
+                    tone(ctx, start + 0.045, 587.33, volume * 0.75, 0.12);
+                    tone(ctx, start + 0.09, 783.99, volume * 0.75, 0.14);
+                } else if (kind === 'colorpicker-close') {
+                    softToneSweep(ctx, start, 783.99, 392, volume * 0.8, 0.16);
+                } else if (kind === 'color') {
+                    const hue = ((Number(value) || 0) % 360 + 360) % 360;
+                    const frequency = 440 * Math.pow(2, hue / 360);
+                    tone(ctx, start, frequency, volume * 0.8, 0.09);
+                } else {
+                    tone(ctx, start, 740, volume * 0.75, 0.075);
+                }
+            }).catch(() => {});
+        }
+
         function setVolume(v) {
             const n = Number(v);
             if (!isFinite(n)) return;
@@ -2864,6 +3035,9 @@
         function cancelPending() {
             requestId++;
             closeRequestId++;
+            Object.keys(controlRequestIds).forEach(function (kind) {
+                controlRequestIds[kind]++;
+            });
         }
 
         function dispose() {
@@ -2886,7 +3060,7 @@
         });
         window.addEventListener('pagehide', dispose);
 
-        return { play, playClose, cancelPending, preview, setVolume, setEnabled };
+        return { play, playClose, playControl, cancelPending, preview, setVolume, setEnabled };
     })();
 
     function hexToRgb(hex) {
@@ -3866,7 +4040,7 @@ const customCursorSize = 20;
 
     }
 
-    const speed_multiplier = 1.60;
+    const speed_multiplier = SETTINGS_DEFAULTS.boostSpeedMultiplier;
     const speed_check_ms = 500;
     var flySpeedScale = SETTINGS_DEFAULTS.flySpeedScale;
 
@@ -4364,8 +4538,8 @@ const customCursorSize = 20;
 
     const gravity_offset = 0x94;
     const gravity_check_ms = 120;
-    const gravity_min = 0;
-    const gravity_max = 2;
+    const gravity_min = SETTINGS_DEFAULTS.sliderRanges.gravityScale.min;
+    const gravity_max = SETTINGS_DEFAULTS.sliderRanges.gravityScale.max;
     let savedGravity = null;
     let savedGravityContext = null;
     let gravityErrorReported = false;
@@ -4503,18 +4677,18 @@ const customCursorSize = 20;
     const points_generator_kill_slot = 0x4bb9;
     const points_generator_death_slot = 0x4bba;
     const points_generator_class_slot = 0x696770;
-    const points_generator_int_max = 2147483647;
-    const points_generator_min_amount = 1;
+    const points_generator_int_max = SETTINGS_DEFAULTS.sliderRanges.pointsGeneratorAmount.max;
+    const points_generator_min_amount = SETTINGS_DEFAULTS.sliderRanges.pointsGeneratorAmount.min;
     const points_generator_max_amount = points_generator_int_max;
     const points_generator_slider_max = points_generator_int_max;
-    const points_generator_min_interval_ms = 10;
-    const points_generator_max_interval_ms = 60000;
+    const points_generator_min_interval_ms = SETTINGS_DEFAULTS.sliderRanges.pointsGeneratorIntervalMs.min;
+    const points_generator_max_interval_ms = SETTINGS_DEFAULTS.sliderRanges.pointsGeneratorIntervalMs.max;
     let pointsGeneratorTimer = null;
     let pointsGeneratorErrorReported = false;
     let pointsGeneratorMisses = 0;
 
-    const random_score_min_limit = -2147483647;
-    const random_score_max_limit = 2147483647;
+    const random_score_min_limit = SETTINGS_DEFAULTS.sliderRanges.randomScore.min;
+    const random_score_max_limit = SETTINGS_DEFAULTS.sliderRanges.randomScore.max;
     let randomScoreTimer = null;
     let randomScoreErrorReported = false;
     let randomScoreMisses = 0;
@@ -5009,22 +5183,22 @@ const customCursorSize = 20;
     const dash_cooldown = 0.85;
     const long_jump_forward_boost = 9;
     const long_jump_max_speed = 50;
-    const long_jump_min_distance = 5;
-    const long_jump_max_distance = 35;
-    const long_jump_default_distance = 25;
+    const long_jump_min_distance = SETTINGS_DEFAULTS.sliderRanges.longJumpDistance.min;
+    const long_jump_max_distance = SETTINGS_DEFAULTS.sliderRanges.longJumpDistance.max;
+    const long_jump_default_distance = SETTINGS_DEFAULTS.longJumpDistance;
     const long_jump_absolute_max_speed = 120;
-    const air_strafe_speed_min = 5;
-    const air_strafe_speed_max = 35;
-    const air_strafe_speed_default = 18;
+    const air_strafe_speed_min = SETTINGS_DEFAULTS.sliderRanges.airStrafeSpeed.min;
+    const air_strafe_speed_max = SETTINGS_DEFAULTS.sliderRanges.airStrafeSpeed.max;
+    const air_strafe_speed_default = SETTINGS_DEFAULTS.airStrafeTargetSpeed;
     const air_strafe_dynamic_accel = 45;
     const air_strafe_dynamic_decel = 35;
-    let airStrafeTargetSpeed = air_strafe_speed_default;
+    let airStrafeTargetSpeed = SETTINGS_DEFAULTS.airStrafeTargetSpeed;
     function clampAirStrafeSpeed(value) {
         const n = Number(value);
         if (!Number.isFinite(n)) return air_strafe_speed_default;
         return Math.max(air_strafe_speed_min, Math.min(air_strafe_speed_max, Math.round(n)));
     }
-    let longJumpDistance = long_jump_default_distance;
+    let longJumpDistance = SETTINGS_DEFAULTS.longJumpDistance;
     function clampLongJumpDistance(value) {
         const n = Number(value);
         if (!Number.isFinite(n)) return long_jump_default_distance;
@@ -17669,8 +17843,8 @@ void main() {
         }
     }
 
-    const sound_annoy_interval_min_ms = 10;
-    const sound_annoy_interval_max_ms = 5000;
+    const sound_annoy_interval_min_ms = SETTINGS_DEFAULTS.sliderRanges.flashbangIntervalMs.min;
+    const sound_annoy_interval_max_ms = SETTINGS_DEFAULTS.sliderRanges.flashbangIntervalMs.max;
     const sound_annoy_lifetime_ms = 150;
     const sound_annoy_cleanup_ms = 50;
     const photon_instantiate_slot = 0x2f92;
@@ -19596,12 +19770,12 @@ void main() {
     const betterMainMenuStringKlassCache = new WeakMap();
     const betterMainMenuSceneCache = new WeakMap();
     const better_main_menu_klass_retry_ms = 100;
-    const better_main_menu_candidate_ttl_ms = 500;
+    const better_main_menu_candidate_ttl_ms = 5000;
     let betterMainMenuCandidateGeneration = 0;
     const betterMainMenuHiddenObjects = new Map();
     const betterMainMenuHiddenDom = new Map();
-    const better_main_menu_apply_ms = 100;
-    const better_main_menu_safe_dom_scan_ms = 100;
+    const better_main_menu_apply_ms = 1000;
+    const better_main_menu_safe_dom_scan_ms = 2500;
     const better_main_menu_hidden_max = 512;
     let betterMainMenuSceneTimer = null;
     let betterMainMenuSafeDomTimer = null;
@@ -19885,7 +20059,7 @@ void main() {
         if (isAtlanticUiElement(element)) return false;
         const values = [];
         const hrefs = [];
-        for (const node of Array.from(element.childNodes || [])) {
+        for (const node of element.childNodes || []) {
             if (node.nodeType === 3 && node.textContent) values.push(node.textContent);
         }
         for (const attr of ['aria-label', 'title', 'alt', 'data-label', 'data-text']) {
@@ -19920,7 +20094,7 @@ void main() {
             }
         }
         const elements = document.querySelectorAll('body *');
-        for (const element of Array.from(elements)) {
+        for (const element of elements) {
             if (betterMainMenuHiddenDom.has(element)) continue;
             if (!betterMainMenuDomMatches(element)) continue;
             betterMainMenuHiddenDom.set(element, {
@@ -21448,10 +21622,10 @@ void main() {
 
     const tracer_check_ms = 25;
     const tracer_range = 300;
-    const tracer_default_lifetime_ms = 140;
-    const tracer_min_lifetime_ms = 50;
-    const tracer_max_lifetime_ms = 3000;
-    let tracerLifetimeMs = tracer_default_lifetime_ms;
+    const tracer_default_lifetime_ms = SETTINGS_DEFAULTS.tracerLifetimeMs;
+    const tracer_min_lifetime_ms = SETTINGS_DEFAULTS.sliderRanges.tracerLifetimeMs.min;
+    const tracer_max_lifetime_ms = SETTINGS_DEFAULTS.sliderRanges.tracerLifetimeMs.max;
+    let tracerLifetimeMs = SETTINGS_DEFAULTS.tracerLifetimeMs;
     const tracer_max_shots = 24;
     const bulletTracerShots = [];
     let tracerLastCheck = -Infinity;
@@ -22659,8 +22833,8 @@ void main() {
     let burstLastCheck = -Infinity;
     let burstErrorReported = false;
     let burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.burstAmmoOverrideEnabled;
-    const burst_ammo_min = 2;
-    const burst_ammo_max = 100;
+    const burst_ammo_min = SETTINGS_DEFAULTS.sliderRanges.burstAmmoPerShot.min;
+    const burst_ammo_max = SETTINGS_DEFAULTS.sliderRanges.burstAmmoPerShot.max;
     let burstAmmoPerShot = SETTINGS_DEFAULTS.burstAmmoPerShot;
 
     function setBurstEnabled(enabled) {
@@ -25718,10 +25892,6 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
         ].join('|');
         if (!force && key === watermarkFitKey) return;
         watermarkFitKey = key;
-        if (!watermarkDragActive()) {
-            watermarkPanel.style.left = 'auto';
-            watermarkPanel.style.right = hud_screen_edge_padding + 'px';
-        }
         const available = Math.max(40, hudViewportWidth() - hud_screen_edge_padding * 2);
         watermarkPanel.style.maxWidth = available + 'px';
         watermarkBody.style.maxWidth = '100%';
@@ -25963,8 +26133,17 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
         const viewportWidth = hudViewportWidth();
         const viewportHeight = hudViewportHeight();
         if (id === 'AtlanticWatermark') {
-            const vertical = stored && ['top', 'center', 'bottom'].includes(stored.vertical)
-                ? stored.vertical : 'top';
+            if (stored && Number.isFinite(stored.left) && Number.isFinite(stored.top)) {
+                const size = hudPanelSize(panel);
+                const left = size ? hudClampPosition(stored.left, size.width, viewportWidth) : stored.left;
+                const top = size ? hudClampPosition(stored.top, size.height, viewportHeight) : stored.top;
+                panel.style.left = left + 'px';
+                panel.style.right = 'auto';
+                panel.style.top = top + 'px';
+                panel.style.bottom = 'auto';
+                panel.style.transform = 'none';
+                return;
+            }
             if (stored && Number.isFinite(stored.top)) {
                 const size = hudPanelSize(panel);
                 panel.style.left = 'auto';
@@ -25972,9 +26151,13 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
                 panel.style.top = (size ? hudClampPosition(stored.top, size.height, viewportHeight) : stored.top) + 'px';
                 panel.style.bottom = 'auto';
                 panel.style.transform = 'none';
-            } else {
-                hudApplyAnchor(panel, 'right', vertical);
+                return;
             }
+            const vertical = stored && ['top', 'center', 'bottom'].includes(stored.vertical)
+                ? stored.vertical : 'top';
+            const horizontal = stored && ['left', 'center', 'right'].includes(stored.horizontal)
+                ? stored.horizontal : 'right';
+            hudApplyAnchor(panel, horizontal, vertical);
             return;
         }
         if (stored && Number.isFinite(stored.left) && Number.isFinite(stored.top)) {
@@ -26119,6 +26302,13 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
         panel.style.top = top + 'px';
         state.left = left;
         state.top = top;
+        const anchor = hudNearestAnchor(panel);
+        if (anchor.horizontal !== state.anchor.horizontal || anchor.vertical !== state.anchor.vertical) {
+            state.anchor = anchor;
+            if (panel.id === 'AtlanticActiveMods') renderActiveMods();
+            else if (panel.id === 'AtlanticKeybindsHud') renderKeybindsHud();
+            else if (panel.id === 'AtlanticTargetHud') renderTargetHud();
+        }
     }
     function hudDragEnd() {
         const state = hudDragState;
@@ -26132,8 +26322,8 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
         const anchor = hudNearestAnchor(state.panel);
         if (state.id === 'AtlanticWatermark') {
             hudPositions[state.id] = {
-                horizontal: 'right', vertical: anchor.vertical,
-                top: top
+                left: left, top: top,
+                horizontal: anchor.horizontal, vertical: anchor.vertical
             };
         } else {
             hudPositions[state.id] = {
@@ -26407,7 +26597,7 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
             if (headerDiscordBtn) headerDiscordBtn.style.display = isPanelMenuMode() ? 'none' : 'flex';
             headerTitle.onclick = null;
             headerTitle.onkeydown = null;
-            updateAtlanticBranding();
+            updateMenuLayoutRoot();
             updateSideWindowOffsets();
         }
         hudEditorAnimateSideWindows(true, saved);
@@ -26809,18 +26999,18 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
         } catch (_) {}
     });
     var dropCloseTimer = null;
-    var currentTab = 'Combat';
+    var currentTab = SETTINGS_DEFAULTS.mainWindowTab;
     var vectorSetTab = null;
     var uiVisible = false;
     var darkenBg = SETTINGS_DEFAULTS.darkenBg;
     var blurBg = SETTINGS_DEFAULTS.blurBg;
-    const backdrop_darken_alpha_min = 0;
-    const backdrop_darken_alpha_max = 100;
+    const backdrop_darken_alpha_min = SETTINGS_DEFAULTS.sliderRanges.darkenAlpha.min;
+    const backdrop_darken_alpha_max = SETTINGS_DEFAULTS.sliderRanges.darkenAlpha.max;
     const backdrop_darken_alpha_default = SETTINGS_DEFAULTS.darkenAlpha;
-    const backdrop_blur_strength_min = 1;
-    const backdrop_blur_strength_max = 40;
+    const backdrop_blur_strength_min = SETTINGS_DEFAULTS.sliderRanges.blurStrength.min;
+    const backdrop_blur_strength_max = SETTINGS_DEFAULTS.sliderRanges.blurStrength.max;
     const backdrop_blur_strength_default = SETTINGS_DEFAULTS.blurStrength;
-    const backdrop_blur_strength_step = 1;
+    const backdrop_blur_strength_step = SETTINGS_DEFAULTS.sliderRanges.blurStrength.step;
     var darkenAlpha = backdrop_darken_alpha_default;
     var blurStrength = backdrop_blur_strength_default;
     var toggleFillSize = SETTINGS_DEFAULTS.toggleFillSize;
@@ -26846,6 +27036,11 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
 
     function updateAtlanticBranding() {
         if (!headerLogo || !headerTitleText) return;
+        if (hudEditorActive) {
+            setAtlanticImageSource(headerLogo, atlantic_logo_url);
+            headerLogo.alt = 'Atlantic logo';
+            return;
+        }
         var panel = isPanelMenuMode();
         setAtlanticImageSource(headerLogo,
             panel ? atlantic_full_logo_url : atlantic_logo_url);
@@ -26903,6 +27098,10 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
         if (!uiRoot) return;
         uiRoot.classList.toggle('atlantic-panel-mode', isPanelMenuMode());
         document.documentElement.classList.toggle('atlantic-panel-mode-root', isPanelMenuMode());
+        if (hudEditorActive) {
+            updateAtlanticBranding();
+            return;
+        }
         if (isPanelMenuMode()) {
             uiRoot.style.width = '838px';
             uiRoot.style.height = '535px';
@@ -27048,7 +27247,7 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
         if (spinningLogoEnabled) root.classList.add('atlantic-spinning-logo-enabled');
         else root.classList.remove('atlantic-spinning-logo-enabled');
     }
-    var drunkEnabled = false;
+    var drunkEnabled = SETTINGS_DEFAULTS.drunk;
     var drunkWobble = SETTINGS_DEFAULTS.drunkWobble;
     var drunkColorMode = SETTINGS_DEFAULTS.drunkColorMode;
     const drunk_tint_labels = Object.freeze(['Accent', 'Rainbow']);
@@ -27435,6 +27634,7 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
             bindBtn.onclick = function (event) {
                 event.preventDefault();
                 event.stopPropagation();
+                menuDing.playControl('button');
                 focusActiveTextEntry();
                 if (bindBtn.blur) bindBtn.blur();
                 keybindCapture = keybindCapture === bindId ? null : bindId;
@@ -27453,6 +27653,7 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
         row.onclick = function () {
             state = !state;
             render();
+            menuDing.playControl(state ? 'toggle-on' : 'toggle-off');
             if (onChange) onChange(state);
             queueVectorSettingsSave();
             box.classList.remove('vector-pop');
@@ -27636,7 +27837,9 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
             var cleaned = text.replace(/[^0-9.+-]/g, '');
             var n = parseFloat(cleaned);
             if (isFinite(n)) {
+                var previous = state;
                 setValue(n);
+                if (state !== previous) menuDing.playControl('slider', max === min ? 0 : (state - min) / (max - min));
                 if (onChange) onChange(state);
                 queueVectorSettingsSave();
             } else {
@@ -27647,6 +27850,7 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
         function openEditor() {
             if (editing) return;
             if (activeNumberEditor && activeNumberEditor !== editorHandle) closeActiveNumberEditor();
+            menuDing.playControl('button');
             editing = true;
             dragSlider = null;
             track.style.display = 'none';
@@ -27694,7 +27898,9 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
         function updateFromEvent(e) {
             var rect = track.getBoundingClientRect();
             var pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            var previous = state;
             setValue(min + pct * (max - min));
+            if (state !== previous) menuDing.playControl('slider', pct);
             if (onChange) onChange(state);
             queueVectorSettingsSave();
             atlanticSliderDragAt = performance.now();
@@ -27764,9 +27970,11 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
             styleDropdownOption(o);
             o.onclick = function (e) {
                 e.stopPropagation();
+                var changed = value !== opt;
                 value = opt;
                 text.innerText = opt;
                 closeDrop();
+                if (changed) menuDing.playControl('dropdown-select');
                 if (onChange) onChange(value);
                 queueVectorSettingsSave();
             };
@@ -27775,14 +27983,26 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
         options.forEach(addOption);
         header.onclick = function (e) {
             e.stopPropagation();
-            if (openDrop === list) { closeDrop(); }
-            else { if (openDrop) closeDrop(); openDropList(list, header, e); }
+            if (openDrop === list) {
+                menuDing.playControl('dropdown-close');
+                closeDrop();
+            } else {
+                if (openDrop) closeDrop();
+                menuDing.playControl('dropdown-open');
+                openDropList(list, header, e);
+            }
         };
         header.oncontextmenu = function (e) {
             e.preventDefault();
             e.stopPropagation();
-            if (openDrop === list) closeDrop();
-            else { if (openDrop) closeDrop(); openDropList(list, header, e); }
+            if (openDrop === list) {
+                menuDing.playControl('dropdown-close');
+                closeDrop();
+            } else {
+                if (openDrop) closeDrop();
+                menuDing.playControl('dropdown-open');
+                openDropList(list, header, e);
+            }
         };
         container.appendChild(header);
         container.appendChild(list);
@@ -27878,6 +28098,7 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
                 else value = value.filter(function (item) { return item !== option; });
                 value = normalize(value);
                 render();
+                menuDing.playControl('dropdown-select');
                 if (onChange) onChange(value.slice());
                 queueVectorSettingsSave();
             };
@@ -27885,14 +28106,26 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
         });
         header.onclick = function (event) {
             event.stopPropagation();
-            if (openDrop === list) closeDrop();
-            else { if (openDrop) closeDrop(); openDropList(list, header, event); }
+            if (openDrop === list) {
+                menuDing.playControl('dropdown-close');
+                closeDrop();
+            } else {
+                if (openDrop) closeDrop();
+                menuDing.playControl('dropdown-open');
+                openDropList(list, header, event);
+            }
         };
         header.oncontextmenu = function (event) {
             event.preventDefault();
             event.stopPropagation();
-            if (openDrop === list) closeDrop();
-            else { if (openDrop) closeDrop(); openDropList(list, header, event); }
+            if (openDrop === list) {
+                menuDing.playControl('dropdown-close');
+                closeDrop();
+            } else {
+                if (openDrop) closeDrop();
+                menuDing.playControl('dropdown-open');
+                openDropList(list, header, event);
+            }
         };
         container.appendChild(header);
         container.appendChild(list);
@@ -28240,7 +28473,10 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
         hexInput.style.textAlign = 'center';
         sub.appendChild(hexInput);
         hexInput.addEventListener('input', function () {
-            if (setState(hexInput.value)) update(false, true);
+            if (setState(hexInput.value)) {
+                update(false, true);
+                menuDing.playControl('color', hueValue);
+            }
         });
         hexInput.addEventListener('keydown', function (e) {
             e.stopPropagation();
@@ -28340,6 +28576,7 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
             hueKnob.style.left = (hueValue / 360 * hueBar.clientWidth) + 'px';
             if (sub.style.display !== 'none') draw();
             if (!silent && onChange) onChange(hex);
+            if (!silent && !animateOnly) menuDing.playControl('color', hueValue);
             if (!silent && !animateOnly) queueVectorSettingsSave();
         }
         pickerDrag(svBox, function (e) {
@@ -28370,8 +28607,13 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
             activeColorPicker = { sub: sub, close: closeSub };
         }
         function toggleSub(event) {
-            if (sub.style.display !== 'none') closeSub();
-            else openSub(event);
+            if (sub.style.display !== 'none') {
+                menuDing.playControl('colorpicker-close');
+                closeSub();
+            } else {
+                menuDing.playControl('colorpicker-open');
+                openSub(event);
+            }
         }
         swatch.onclick = function (e) { e.stopPropagation(); toggleSub(e); };
         lbl.onclick = function (e) { e.stopPropagation(); toggleSub(e); };
@@ -28428,7 +28670,10 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
         baseStyle(btn);
         btn.onmouseover = function () { btn.style.backgroundColor = 'var(--vector-border-default)'; btn.style.color = 'var(--vector-text-active)'; };
         btn.onmouseout = function () { btn.style.backgroundColor = 'var(--vector-bg-control)'; btn.style.color = 'var(--vector-text-muted)'; };
-        btn.onclick = function () { if (onClick) onClick(); };
+        btn.onclick = function () {
+            menuDing.playControl('button');
+            if (onClick) onClick();
+        };
         return btn;
     }
 
@@ -29241,7 +29486,7 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
     var settingDrunkAlphaSlider = null;
     var settingDrunkStrengthSlider = null;
     const vector_settings_key = 'Atlantic_Settings';
-    const vector_settings_schema = 2;
+    const vector_settings_schema = SETTINGS_DEFAULTS.schema;
     let vectorSettingsApplyDepth = 0;
     let vectorSettingsSuppressDepth = 0;
     let vectorSettingsSaveTimer = null;
@@ -29269,49 +29514,56 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
         s[prefix + 'Scale'] = state.settings.scale;
     }
 
-    function loadExtraChamsState(s, state, prefix, color) {
-        state.enabled = !!s[prefix + 'Enabled'];
+    function loadExtraChamsState(s, state, prefix) {
+        state.enabled = typeof s[prefix + 'Enabled'] === 'boolean'
+            ? s[prefix + 'Enabled'] : SETTINGS_DEFAULTS[prefix + 'Enabled'];
         if (typeof s[prefix + 'Color'] === 'string' &&
             /^#[0-9a-f]{6}$/i.test(s[prefix + 'Color'])) {
             state.color = s[prefix + 'Color'];
         } else {
-            state.color = null;
+            state.color = SETTINGS_DEFAULTS[prefix + 'Color'];
         }
         if (hand_chams_styles.some(function (entry) {
             return entry[0] === s[prefix + 'Style'];
         })) {
             state.style = s[prefix + 'Style'];
+        } else {
+            state.style = SETTINGS_DEFAULTS[prefix + 'Style'];
         }
         if (typeof s[prefix + 'Opacity'] === 'number') {
             state.opacity = Math.max(0, Math.min(100, Math.round(s[prefix + 'Opacity'])));
+        } else {
+            state.opacity = SETTINGS_DEFAULTS[prefix + 'Opacity'];
         }
-        state.xray = s[prefix + 'Xray'] !== false;
+        state.xray = typeof s[prefix + 'Xray'] === 'boolean'
+            ? s[prefix + 'Xray'] : SETTINGS_DEFAULTS[prefix + 'Xray'];
         state.settings.palette = Math.round(handChamsClampNumber(
-            s[prefix + 'Palette'], 0, hand_chams_palette_names.length - 1, 0));
-        state.settings.gradMode = s[prefix + 'GradientMode'] === 'custom' ? 'custom' : 'accent';
-        state.settings.gradA = handChamsHexToArray(s[prefix + 'GradA'], [1, 0.3, 0.55]);
-        state.settings.gradB = handChamsHexToArray(s[prefix + 'GradB'], [0.3, 0.82, 1]);
-        state.settings.speed = handChamsClampNumber(s[prefix + 'Speed'], 0, 3, 1);
-        state.settings.scale = handChamsClampNumber(s[prefix + 'Scale'], 0.25, 4, 1);
+            s[prefix + 'Palette'], 0, hand_chams_palette_names.length - 1,
+            SETTINGS_DEFAULTS[prefix + 'Palette']));
+        state.settings.gradMode = s[prefix + 'GradientMode'] === 'custom'
+            ? 'custom' : SETTINGS_DEFAULTS[prefix + 'GradientMode'];
+        state.settings.gradA = handChamsHexToArray(
+            s[prefix + 'GradA'] || SETTINGS_DEFAULTS[prefix + 'GradA'], [1, 0.3, 0.55]);
+        state.settings.gradB = handChamsHexToArray(
+            s[prefix + 'GradB'] || SETTINGS_DEFAULTS[prefix + 'GradB'], [0.3, 0.82, 1]);
+        state.settings.speed = handChamsClampNumber(
+            s[prefix + 'Speed'], 0, 3, SETTINGS_DEFAULTS[prefix + 'Speed']);
+        state.settings.scale = handChamsClampNumber(
+            s[prefix + 'Scale'], 0.25, 4, SETTINGS_DEFAULTS[prefix + 'Scale']);
         state.colorGeneration++;
         state.shaderGeneration++;
     }
 
-    function resetExtraChamsState(state, color) {
+    function resetExtraChamsState(state, prefix) {
         const slot = extraChamsSlotOfState(state);
         try { extraChamsRestoreAll(state); } catch (_) {}
         extraChamsRelease(state, slot);
-        state.enabled = false;
-        state.color = null;
-        state.style = 'plastic';
-        state.opacity = 100;
-        state.xray = true;
-        state.settings.speed = 1;
-        state.settings.palette = 0;
-        state.settings.scale = 1;
-        state.settings.gradMode = 'accent';
-        state.settings.gradA = [1, 0.3, 0.55];
-        state.settings.gradB = [0.3, 0.82, 1];
+        state.enabled = SETTINGS_DEFAULTS[prefix + 'Enabled'];
+        state.color = SETTINGS_DEFAULTS[prefix + 'Color'];
+        state.style = SETTINGS_DEFAULTS[prefix + 'Style'];
+        state.opacity = SETTINGS_DEFAULTS[prefix + 'Opacity'];
+        state.xray = SETTINGS_DEFAULTS[prefix + 'Xray'];
+        Object.assign(state.settings, createChamsShaderSettings(prefix));
         state.magicColor = null;
         state.magicLinear = null;
         state.visibleColor = null;
@@ -29689,7 +29941,7 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
         }
         const s = (snapshot && typeof snapshot === 'object') ? snapshot : readVectorSettings();
         if (!s || typeof s !== 'object') {
-            keybinds = Object.create(null);
+            keybinds = Object.assign(Object.create(null), SETTINGS_DEFAULTS.keybinds);
             refreshKeybindButtons();
             return;
         }
@@ -29846,14 +30098,17 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
             handChamsOpacity = Math.max(0, Math.min(100, Math.round(s.handChamsOpacity)));
         }
         handChamsShaderSettings.palette = Math.round(handChamsClampNumber(
-            s.handChamsPalette, 0, hand_chams_palette_names.length - 1, 0));
-        handChamsShaderSettings.gradMode = s.handChamsGradientMode === 'custom' ? 'custom' : 'accent';
+            s.handChamsPalette, 0, hand_chams_palette_names.length - 1, SETTINGS_DEFAULTS.handChamsPalette));
+        handChamsShaderSettings.gradMode = s.handChamsGradientMode === 'custom'
+            ? 'custom' : SETTINGS_DEFAULTS.handChamsGradientMode;
         handChamsShaderSettings.gradA = handChamsHexToArray(
-            s.handChamsGradA, [1, 0.3, 0.55]);
+            s.handChamsGradA || SETTINGS_DEFAULTS.handChamsGradA, [1, 0.3, 0.55]);
         handChamsShaderSettings.gradB = handChamsHexToArray(
-            s.handChamsGradB, [0.3, 0.82, 1]);
-        handChamsShaderSettings.speed = handChamsClampNumber(s.handChamsSpeed, 0, 3, 1);
-        handChamsShaderSettings.scale = handChamsClampNumber(s.handChamsScale, 0.25, 4, 1);
+            s.handChamsGradB || SETTINGS_DEFAULTS.handChamsGradB, [0.3, 0.82, 1]);
+        handChamsShaderSettings.speed = handChamsClampNumber(
+            s.handChamsSpeed, 0, 3, SETTINGS_DEFAULTS.handChamsSpeed);
+        handChamsShaderSettings.scale = handChamsClampNumber(
+            s.handChamsScale, 0.25, 4, SETTINGS_DEFAULTS.handChamsScale);
         handChamsBumpShaderGeneration();
         handChamsBumpColorGeneration();
         try { handChamsRefresh(); } catch (_) {}
@@ -29870,14 +30125,17 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
             weaponChamsOpacity = Math.max(0, Math.min(100, Math.round(s.weaponChamsOpacity)));
         }
         weaponChamsShaderSettings.palette = Math.round(weaponChamsClampNumber(
-            s.weaponChamsPalette, 0, weapon_chams_palette_names.length - 1, 0));
-        weaponChamsShaderSettings.gradMode = s.weaponChamsGradientMode === 'custom' ? 'custom' : 'accent';
+            s.weaponChamsPalette, 0, weapon_chams_palette_names.length - 1, SETTINGS_DEFAULTS.weaponChamsPalette));
+        weaponChamsShaderSettings.gradMode = s.weaponChamsGradientMode === 'custom'
+            ? 'custom' : SETTINGS_DEFAULTS.weaponChamsGradientMode;
         weaponChamsShaderSettings.gradA = weaponChamsHexToArray(
-            s.weaponChamsGradA, [1, 0.3, 0.55]);
+            s.weaponChamsGradA || SETTINGS_DEFAULTS.weaponChamsGradA, [1, 0.3, 0.55]);
         weaponChamsShaderSettings.gradB = weaponChamsHexToArray(
-            s.weaponChamsGradB, [0.3, 0.82, 1]);
-        weaponChamsShaderSettings.speed = weaponChamsClampNumber(s.weaponChamsSpeed, 0, 3, 1);
-        weaponChamsShaderSettings.scale = weaponChamsClampNumber(s.weaponChamsScale, 0.25, 4, 1);
+            s.weaponChamsGradB || SETTINGS_DEFAULTS.weaponChamsGradB, [0.3, 0.82, 1]);
+        weaponChamsShaderSettings.speed = weaponChamsClampNumber(
+            s.weaponChamsSpeed, 0, 3, SETTINGS_DEFAULTS.weaponChamsSpeed);
+        weaponChamsShaderSettings.scale = weaponChamsClampNumber(
+            s.weaponChamsScale, 0.25, 4, SETTINGS_DEFAULTS.weaponChamsScale);
         weaponChamsBumpShaderGeneration();
         weaponChamsBumpColorGeneration();
         try { weaponChamsRefresh(); } catch (_) {}
@@ -29895,14 +30153,17 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
         }
         bombChamsXray = s.bombChamsXray !== false;
         bombChamsShaderSettings.palette = Math.round(bombChamsClampNumber(
-            s.bombChamsPalette, 0, bomb_chams_palette_names.length - 1, 0));
-        bombChamsShaderSettings.gradMode = s.bombChamsGradientMode === 'custom' ? 'custom' : 'accent';
+            s.bombChamsPalette, 0, bomb_chams_palette_names.length - 1, SETTINGS_DEFAULTS.bombChamsPalette));
+        bombChamsShaderSettings.gradMode = s.bombChamsGradientMode === 'custom'
+            ? 'custom' : SETTINGS_DEFAULTS.bombChamsGradientMode;
         bombChamsShaderSettings.gradA = bombChamsHexToArray(
-            s.bombChamsGradA, [1, 0.3, 0.55]);
+            s.bombChamsGradA || SETTINGS_DEFAULTS.bombChamsGradA, [1, 0.3, 0.55]);
         bombChamsShaderSettings.gradB = bombChamsHexToArray(
-            s.bombChamsGradB, [0.3, 0.82, 1]);
-        bombChamsShaderSettings.speed = bombChamsClampNumber(s.bombChamsSpeed, 0, 3, 1);
-        bombChamsShaderSettings.scale = bombChamsClampNumber(s.bombChamsScale, 0.25, 4, 1);
+            s.bombChamsGradB || SETTINGS_DEFAULTS.bombChamsGradB, [0.3, 0.82, 1]);
+        bombChamsShaderSettings.speed = bombChamsClampNumber(
+            s.bombChamsSpeed, 0, 3, SETTINGS_DEFAULTS.bombChamsSpeed);
+        bombChamsShaderSettings.scale = bombChamsClampNumber(
+            s.bombChamsScale, 0.25, 4, SETTINGS_DEFAULTS.bombChamsScale);
         bombChamsBumpShaderGeneration();
         bombChamsBumpColorGeneration();
         try { bombChamsRefresh(); } catch (_) {}
@@ -29920,19 +30181,22 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
         }
         playerChamsXray = s.playerChamsXray !== false;
         playerChamsShaderSettings.palette = Math.round(playerChamsClampNumber(
-            s.playerChamsPalette, 0, player_chams_palette_names.length - 1, 0));
-        playerChamsShaderSettings.gradMode = s.playerChamsGradientMode === 'custom' ? 'custom' : 'accent';
+            s.playerChamsPalette, 0, player_chams_palette_names.length - 1, SETTINGS_DEFAULTS.playerChamsPalette));
+        playerChamsShaderSettings.gradMode = s.playerChamsGradientMode === 'custom'
+            ? 'custom' : SETTINGS_DEFAULTS.playerChamsGradientMode;
         playerChamsShaderSettings.gradA = playerChamsHexToArray(
-            s.playerChamsGradA, [1, 0.3, 0.55]);
+            s.playerChamsGradA || SETTINGS_DEFAULTS.playerChamsGradA, [1, 0.3, 0.55]);
         playerChamsShaderSettings.gradB = playerChamsHexToArray(
-            s.playerChamsGradB, [0.3, 0.82, 1]);
-        playerChamsShaderSettings.speed = playerChamsClampNumber(s.playerChamsSpeed, 0, 3, 1);
-        playerChamsShaderSettings.scale = playerChamsClampNumber(s.playerChamsScale, 0.25, 4, 1);
+            s.playerChamsGradB || SETTINGS_DEFAULTS.playerChamsGradB, [0.3, 0.82, 1]);
+        playerChamsShaderSettings.speed = playerChamsClampNumber(
+            s.playerChamsSpeed, 0, 3, SETTINGS_DEFAULTS.playerChamsSpeed);
+        playerChamsShaderSettings.scale = playerChamsClampNumber(
+            s.playerChamsScale, 0.25, 4, SETTINGS_DEFAULTS.playerChamsScale);
         playerChamsBumpShaderGeneration();
         playerChamsBumpColorGeneration();
         try { playerChamsRefresh(); } catch (_) {}
-        loadExtraChamsState(s, chickenChamsState, 'chickenChams', '#ffcc00');
-        loadExtraChamsState(s, barrelChamsState, 'barrelChams', '#ff4d4d');
+        loadExtraChamsState(s, chickenChamsState, 'chickenChams');
+        loadExtraChamsState(s, barrelChamsState, 'barrelChams');
         try { extraChamsRefresh(chickenChamsState, 4); } catch (_) {}
         try { extraChamsRefresh(barrelChamsState, 5); } catch (_) {}
         instantPlant = !!s.instantPlant;
@@ -29949,7 +30213,7 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
         autoPurchaseGrenade = typeof s.autoPurchaseGrenade === 'string' ? s.autoPurchaseGrenade : 'None';
         autoPurchaseGrenade2 = typeof s.autoPurchaseGrenade2 === 'string' ? s.autoPurchaseGrenade2 : 'None';
         if (autoPurchaseGrenade2 !== 'None' && autoPurchaseGrenade2 === autoPurchaseGrenade) autoPurchaseGrenade2 = 'None';
-        autoPurchaseKnownNames = { main: [], secondary: [], misc: [], grenade: [] };
+        autoPurchaseKnownNames = createDefaultAutoPurchaseKnownNames();
         for (const category of ['main', 'secondary', 'misc', 'grenade']) {
             const savedNames = s.autoPurchaseKnownNames && s.autoPurchaseKnownNames[category];
             if (!Array.isArray(savedNames)) continue;
@@ -30091,11 +30355,13 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
         }
         updateSpinningLogo();
         nukeProtectEnabled = typeof s.nukeProtectEnabled === 'boolean' ? s.nukeProtectEnabled : SETTINGS_DEFAULTS.nukeProtectEnabled;
-        if (s.mainWindowTab === 'World') s.mainWindowTab = 'Misc';
+        let savedMainWindowTab = typeof s.mainWindowTab === 'string'
+            ? s.mainWindowTab : SETTINGS_DEFAULTS.mainWindowTab;
+        if (savedMainWindowTab === 'World') savedMainWindowTab = 'Misc';
         var knownTabs = vectorMenuCategories().slice();
         if (isPanelMenuMode()) knownTabs = knownTabs.concat(['Players', 'Configs']);
-        if (typeof s.mainWindowTab === 'string' && knownTabs.indexOf(s.mainWindowTab) !== -1) {
-            currentTab = s.mainWindowTab;
+        if (knownTabs.indexOf(savedMainWindowTab) !== -1) {
+            currentTab = savedMainWindowTab;
         }
         if (s.userWindowTab === 'game' || s.userWindowTab === 'atlantic') {
             userWindowTab = s.userWindowTab;
@@ -30104,10 +30370,12 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
         try { if (vectorSetTab) vectorSetTab(currentTab); } catch (_) {}
         try { if (userWindowVisible) setUserWindowTab(userWindowTab); } catch (_) {}
         if (typeof s.flySpeedScale === 'number') flySpeedScale = Math.max(0.5, Math.min(3, Math.round(s.flySpeedScale * 10) / 10));
-        if (typeof s.boostSpeedMultiplier === 'number') speedEngine.setMultiplier(Math.max(1.1, Math.min(3, Math.round(s.boostSpeedMultiplier * 10) / 10)));
+        const savedBoostSpeedMultiplier = typeof s.boostSpeedMultiplier === 'number'
+            ? s.boostSpeedMultiplier : SETTINGS_DEFAULTS.boostSpeedMultiplier;
+        speedEngine.setMultiplier(Math.max(1.1, Math.min(3, Math.round(savedBoostSpeedMultiplier * 10) / 10)));
         if (typeof s.menuDingEnabled === 'boolean') menuDing.setEnabled(s.menuDingEnabled);
         if (typeof s.menuDingVolume === 'number') menuDing.setVolume(s.menuDingVolume);
-        if (typeof s.drunk === 'boolean') drunkEnabled = s.drunk;
+        drunkEnabled = typeof s.drunk === 'boolean' ? s.drunk : SETTINGS_DEFAULTS.drunk;
         if (typeof s.drunkWobble === 'boolean') drunkWobble = s.drunkWobble;
         if (s.drunkColorMode === 'accent' || s.drunkColorMode === 'rainbow') drunkColorMode = s.drunkColorMode;
         if (typeof s.drunkAlpha === 'number') drunkAlpha = Math.max(0, Math.min(100, Math.round(s.drunkAlpha)));
@@ -30157,7 +30425,7 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
         const wantChatSpam = typeof s.chatSpamEnabled === 'boolean' ? s.chatSpamEnabled : false;
         const wantProfanityChatBypass = s.profanityChatBypassEnabled !== false;
         try { clearHitboxESP(); } catch (_) {}
-        keybinds = Object.create(null);
+        keybinds = Object.assign(Object.create(null), SETTINGS_DEFAULTS.keybinds);
         const savedKeybinds = (s.keybinds && typeof s.keybinds === 'object') ? s.keybinds : null;
         if (savedKeybinds) {
             const valid = new Set(keybindRegistry.map(function (e) { return e.id; }));
@@ -30607,8 +30875,8 @@ noteAimStatus(aimStatus.validPlayers ? 'fov' : 'players', aimStatus.validPlayers
         playerChamsBumpColorGeneration();
         try { playerChamsRestoreAll(); } catch (_) {}
         try { playerChamsRefresh(); } catch (_) {}
-        resetExtraChamsState(chickenChamsState, '#ffcc00');
-        resetExtraChamsState(barrelChamsState, '#ff4d4d');
+        resetExtraChamsState(chickenChamsState, 'chickenChams');
+        resetExtraChamsState(barrelChamsState, 'barrelChams');
         raycastSilentAimbot = SETTINGS_DEFAULTS.raycastSilentAimbot;
         lastSilentAimbotShotTarget = null;
         silentAimbotPointIndex = SETTINGS_DEFAULTS.silentAimbotPointIndex;
@@ -30651,8 +30919,13 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         autoReload = SETTINGS_DEFAULTS.autoReload; ghostBullets = SETTINGS_DEFAULTS.ghostBullets; airJump = SETTINGS_DEFAULTS.airJump;
         doubleJump = SETTINGS_DEFAULTS.doubleJump; doubleJumpUsed = false; glide = SETTINGS_DEFAULTS.glide;
         oneShot = SETTINGS_DEFAULTS.oneShot; highJump = SETTINGS_DEFAULTS.highJump; gravity = SETTINGS_DEFAULTS.gravity; gravityScale = SETTINGS_DEFAULTS.gravityScale; fly = SETTINGS_DEFAULTS.fly; noClipFly = SETTINGS_DEFAULTS.noClipFly;
-        pointsGeneratorMode = ['score']; pointsGeneratorAmount = SETTINGS_DEFAULTS.pointsGeneratorAmount; pointsGeneratorIntervalMs = SETTINGS_DEFAULTS.pointsGeneratorIntervalMs;
-        randomScoreMode = ['score']; randomScoreMin = SETTINGS_DEFAULTS.randomScoreMin; randomScoreMax = SETTINGS_DEFAULTS.randomScoreMax; randomScoreIntervalMs = SETTINGS_DEFAULTS.randomScoreIntervalMs;
+        pointsGeneratorMode = SETTINGS_DEFAULTS.pointsGeneratorMode.slice();
+        pointsGeneratorAmount = SETTINGS_DEFAULTS.pointsGeneratorAmount;
+        pointsGeneratorIntervalMs = SETTINGS_DEFAULTS.pointsGeneratorIntervalMs;
+        randomScoreMode = SETTINGS_DEFAULTS.randomScoreMode.slice();
+        randomScoreMin = SETTINGS_DEFAULTS.randomScoreMin;
+        randomScoreMax = SETTINGS_DEFAULTS.randomScoreMax;
+        randomScoreIntervalMs = SETTINGS_DEFAULTS.randomScoreIntervalMs;
         if (pointsGeneratorTimer) { try { window.clearTimeout(pointsGeneratorTimer); } catch (_) {} pointsGeneratorTimer = null; }
         if (randomScoreTimer) { try { window.clearTimeout(randomScoreTimer); } catch (_) {} randomScoreTimer = null; }
         hitboxExpander = SETTINGS_DEFAULTS.hitboxExpander; hitboxScale = SETTINGS_DEFAULTS.hitboxScale; hitboxTeamCheck = SETTINGS_DEFAULTS.hitboxTeamCheck; instantPlant = SETTINGS_DEFAULTS.instantPlant; instantDefuse = SETTINGS_DEFAULTS.instantDefuse;
@@ -30665,7 +30938,7 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         autoPurchaseMisc = SETTINGS_DEFAULTS.autoPurchaseMisc; autoPurchaseGrenade = SETTINGS_DEFAULTS.autoPurchaseGrenade; autoPurchaseGrenade2 = SETTINGS_DEFAULTS.autoPurchaseGrenade2;
         autoPurchaseRoundKey = null; autoPurchaseFirstSeenAt = 0; autoPurchaseLastAttemptAt = 0;
         autoPurchaseItems = { main: [], secondary: [], misc: [], grenade: [] };
-        autoPurchaseKnownNames = { main: [], secondary: [], misc: [], grenade: [] };
+        autoPurchaseKnownNames = createDefaultAutoPurchaseKnownNames();
         autoPurchaseOptionSignatures = { main: '', secondary: '', misc: '', grenade: '', grenade2: '' };
         autoPurchasePurchased.clear();
         autoPurchaseOptionsAt = 0;
@@ -30684,14 +30957,18 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         restoreFullAutoFields();
         restoreNoSpreadFields();
         restoreNoRecoilInputs();
-        set_auto_heal_enabled(false, true); health_auto_heal_amount = 1000; health_auto_heal_delay_ms = 10; health_auto_heal_healed_at = -Infinity;
+        set_auto_heal_enabled(SETTINGS_DEFAULTS.autoHeal, true);
+        health_auto_heal_amount = SETTINGS_DEFAULTS.autoHealAmount;
+        health_auto_heal_delay_ms = SETTINGS_DEFAULTS.autoHealDelayMs;
+        health_auto_heal_healed_at = -Infinity;
         flashbangEnabled = SETTINGS_DEFAULTS.flashbangEnabled; flashbangMuteSound = SETTINGS_DEFAULTS.flashbangMuteSound; flashbangIntervalMs = SETTINGS_DEFAULTS.flashbangIntervalMs;
         restoreSoundAnnoyPlayHooks();
         if (flashbangTimer) { try { window.clearInterval(flashbangTimer); } catch (_) {} flashbangTimer = null; }
         if (flashbangSweepTimer) { try { window.clearInterval(flashbangSweepTimer); } catch (_) {} flashbangSweepTimer = null; }
         if (flashbangPlayTimer) { try { window.clearInterval(flashbangPlayTimer); } catch (_) {} flashbangPlayTimer = null; }
         if (flashbangTimer) { try { window.clearInterval(flashbangTimer); } catch (_) {} flashbangTimer = null; }
-        set_health_max_boost_enabled(false, true); health_max_value = 300;
+        set_health_max_boost_enabled(SETTINGS_DEFAULTS.maxHealthBoost, true);
+        health_max_value = SETTINGS_DEFAULTS.maxHealthValue;
         spinbot = SETTINGS_DEFAULTS.spinbot; spinbotSpeed = SETTINGS_DEFAULTS.spinbotSpeed; upsideDown = SETTINGS_DEFAULTS.upsideDown;
         customCursorEnabled = SETTINGS_DEFAULTS.customCursorEnabled;
         customCursorColor = SETTINGS_DEFAULTS.customCursorColor;
@@ -30775,19 +31052,19 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         nukeProtectEnabled = SETTINGS_DEFAULTS.nukeProtectEnabled;
         preventScoreEnabled = SETTINGS_DEFAULTS.preventScoreEnabled;
         setPreventScoreEnabled(false);
-        currentTab = 'Combat';
+        currentTab = SETTINGS_DEFAULTS.mainWindowTab;
         userWindowTab = SETTINGS_DEFAULTS.userWindowTab;
         setToggleFillSize(SETTINGS_DEFAULTS.toggleFillSize);
         setToggleOutlineEnabled(SETTINGS_DEFAULTS.toggleOutlineEnabled);
         flySpeedScale = SETTINGS_DEFAULTS.flySpeedScale;
         speedEngine.setMultiplier(speed_multiplier);
         menuDing.setEnabled(SETTINGS_DEFAULTS.menuDingEnabled);
-        menuDing.setVolume((menu_ding_default_percent / 100) * menu_ding_max_volume);
+        menuDing.setVolume(SETTINGS_DEFAULTS.menuDingVolume);
         darkenBg = SETTINGS_DEFAULTS.darkenBg; blurBg = SETTINGS_DEFAULTS.blurBg;
         darkenAlpha = backdrop_darken_alpha_default;
         blurStrength = backdrop_blur_strength_default;
         updateBackdrop();
-        drunkEnabled = false;
+        drunkEnabled = SETTINGS_DEFAULTS.drunk;
         drunkWobble = SETTINGS_DEFAULTS.drunkWobble; drunkColorMode = SETTINGS_DEFAULTS.drunkColorMode;
         drunkAlpha = SETTINGS_DEFAULTS.drunkAlpha; drunkWobbleStrength = SETTINGS_DEFAULTS.drunkWobbleStrength;
         setDrunkEnabled(false);
@@ -30805,7 +31082,7 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         try { clearHitboxESP(); } catch (_) {}
 
         Object.keys(keybinds).forEach(function (id) { delete keybinds[id]; });
-        keybinds = Object.create(null);
+        keybinds = Object.assign(Object.create(null), SETTINGS_DEFAULTS.keybinds);
         refreshKeybindButtons();
 
         Object.assign(theme, Object.assign({}, defaultTheme));
@@ -30920,7 +31197,8 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         settingAimPointDropdown = aimPointCtl;
         aimSec.appendChild(aimPointCtl.el);
         uiSyncVisible(aimPointCtl, alwaysVisible);
-        var aimFovCtl = makeSlider('Aim FOV', 10, 500, 5, aimFov, function (v) {
+        var aimFovRange = SETTINGS_DEFAULTS.sliderRanges.aimFov;
+        var aimFovCtl = makeSlider('Aim FOV', aimFovRange.min, aimFovRange.max, aimFovRange.step, aimFov, function (v) {
             aimFov = Math.round(v);
             lockedActor = null;
             manualAimOverrideUntil = 0;
@@ -30940,7 +31218,8 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         settingAimMoveDropdown = aimMoveCtl;
         aimSec.appendChild(aimMoveCtl.el);
         uiSyncVisible(aimMoveCtl, alwaysVisible);
-        var aimStrengthCtl = makeSlider('Aim Strength', 0, 100, 1, aimStrengthPercent, function (value) {
+        var aimStrengthRange = SETTINGS_DEFAULTS.sliderRanges.aimStrength;
+        var aimStrengthCtl = makeSlider('Aim Strength', aimStrengthRange.min, aimStrengthRange.max, aimStrengthRange.step, aimStrengthPercent, function (value) {
             aimStrengthPercent = Math.round(value);
             lockedActor = null;
             manualAimOverrideUntil = 0;
@@ -30989,7 +31268,8 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         aimSec.appendChild(silentAimbotFovToggle.el);
         uiSyncVisible(silentAimbotFovToggle, alwaysVisible);
 
-        var silentAimbotFovCtl = makeSlider('Silent Aimbot FOV', 10, 500, 5, silentAimbotFov, function (v) {
+        var silentAimbotFovRange = SETTINGS_DEFAULTS.sliderRanges.silentAimbotFov;
+        var silentAimbotFovCtl = makeSlider('Silent Aimbot FOV', silentAimbotFovRange.min, silentAimbotFovRange.max, silentAimbotFovRange.step, silentAimbotFov, function (v) {
             silentAimbotFov = Math.round(v);
             fovRadius = fovRadiusFromAimDeg(silentAimbotFov);
             if (settingFovRadiusSlider) settingFovRadiusSlider.set(fovRadius);
@@ -31042,14 +31322,16 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         uiSync(heal, function () { return health_auto_heal; });
         defSec.appendChild(heal.el);
         beginCompactParent(heal, 2);
-        var healAmountCtl = makeSlider('Heal Amount', health_auto_heal_amount_min, health_auto_heal_amount_max, 1, health_auto_heal_amount, function (v) {
+        var healAmountRange = SETTINGS_DEFAULTS.sliderRanges.autoHealAmount;
+        var healAmountCtl = makeSlider('Heal Amount', healAmountRange.min, healAmountRange.max, healAmountRange.step, health_auto_heal_amount, function (v) {
             health_auto_heal_amount = clamp_auto_heal_amount(v);
             saveVectorSettings();
         });
         setting_auto_heal_amount_slider = healAmountCtl;
         defSec.appendChild(healAmountCtl.el);
         uiSyncVisible(healAmountCtl, alwaysVisible);
-        var healDelayCtl = makeSlider('Heal Delay', health_auto_heal_delay_ms_min, health_auto_heal_delay_ms_max, 1, health_auto_heal_delay_ms, function (v) {
+        var healDelayRange = SETTINGS_DEFAULTS.sliderRanges.autoHealDelayMs;
+        var healDelayCtl = makeSlider('Heal Delay', healDelayRange.min, healDelayRange.max, healDelayRange.step, health_auto_heal_delay_ms, function (v) {
             health_auto_heal_delay_ms = clamp_auto_heal_delay(v);
             saveVectorSettings();
         }, 'ms');
@@ -31063,7 +31345,8 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         uiSync(maxHp, function () { return health_max_boost; });
         defSec.appendChild(maxHp.el);
         beginCompactParent(maxHp, 1);
-        var maxHpCtl = makeSlider('Max Health Value', 100, health_max_value_limit, 1, health_max_value, function (v) {
+        var maxHealthRange = SETTINGS_DEFAULTS.sliderRanges.maxHealthValue;
+        var maxHpCtl = makeSlider('Max Health Value', maxHealthRange.min, maxHealthRange.max, maxHealthRange.step, health_max_value, function (v) {
             health_max_value = Math.round(v);
             health_max_last_at = 0;
             refreshMods();
@@ -31137,7 +31420,8 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         });
         uiSync(setAmmo, function () { return burstAmmoOverrideEnabled; });
         wpnSec.appendChild(setAmmo.el);
-        var ammoCtl = makeSlider('Bullets Per Shot', burst_ammo_min, burst_ammo_max, 1, burstAmmoPerShot, function (v) {
+        var burstAmmoRange = SETTINGS_DEFAULTS.sliderRanges.burstAmmoPerShot;
+        var ammoCtl = makeSlider('Bullets Per Shot', burstAmmoRange.min, burstAmmoRange.max, burstAmmoRange.step, burstAmmoPerShot, function (v) {
             setBurstAmmoPerShot(v);
         });
         settingAmmoSlider = ammoCtl;
@@ -31154,14 +31438,16 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         uiSync(fcv, function () { return fovCircle; });
         fovSec.appendChild(fcv.el);
         beginCompactParent(fcv, 3);
-        var fovRadiusCtl = makeSlider('FOV Size', 10, 500, 5, fovRadius, function (v) {
+        var fovRadiusRange = SETTINGS_DEFAULTS.sliderRanges.fovRadius;
+        var fovRadiusCtl = makeSlider('FOV Size', fovRadiusRange.min, fovRadiusRange.max, fovRadiusRange.step, fovRadius, function (v) {
             fovRadius = Math.round(v);
             saveVectorSettings();
         });
         settingFovRadiusSlider = fovRadiusCtl;
         fovSec.appendChild(fovRadiusCtl.el);
         uiSyncVisible(fovRadiusCtl, alwaysVisible);
-        var fovThickCtl = makeSlider('FOV Thickness', 1, 8, 1, fovThickness, function (v) {
+        var fovThicknessRange = SETTINGS_DEFAULTS.sliderRanges.fovThickness;
+        var fovThickCtl = makeSlider('FOV Thickness', fovThicknessRange.min, fovThicknessRange.max, fovThicknessRange.step, fovThickness, function (v) {
             fovThickness = Math.round(v);
             saveVectorSettings();
         });
@@ -31185,7 +31471,8 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         uiSync(hit, function () { return hitboxExpander; });
         hitSec.appendChild(hit.el);
         beginCompactParent(hit, 2);
-        var hitScaleCtl = makeSlider('Hitbox Size', 1, 250, 0.05, hitboxScale, function (v) {
+        var hitboxScaleRange = SETTINGS_DEFAULTS.sliderRanges.hitboxScale;
+        var hitScaleCtl = makeSlider('Hitbox Size', hitboxScaleRange.min, hitboxScaleRange.max, hitboxScaleRange.step, hitboxScale, function (v) {
             hitboxScale = Math.round(v * 100) / 100;
             saveVectorSettings();
         }, 'x');
@@ -31222,7 +31509,8 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         uiSync(flyCtl, function () { return flyEngine.wanted; });
         flySec.appendChild(flyCtl.el);
         beginCompactParent(flyCtl, 1);
-        var flySpeedSub = makeSlider('Fly Speed', 0.5, 3, 0.1, flySpeedScale, function (v) {
+        var flySpeedRange = SETTINGS_DEFAULTS.sliderRanges.flySpeedScale;
+        var flySpeedSub = makeSlider('Fly Speed', flySpeedRange.min, flySpeedRange.max, flySpeedRange.step, flySpeedScale, function (v) {
             flySpeedScale = Math.round(v * 10) / 10;
             saveVectorSettings();
         }, 'x');
@@ -31268,7 +31556,8 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         uiSync(spd, function () { return speedBoost || speedBoostWanted; });
         movSec.appendChild(spd.el);
         beginCompactParent(spd, 1);
-        var boostSpeedSub = makeSlider('Boost Speed', 1.1, 3, 0.1, speedEngine.multiplier, function (v) {
+        var boostSpeedRange = SETTINGS_DEFAULTS.sliderRanges.boostSpeed;
+        var boostSpeedSub = makeSlider('Boost Speed', boostSpeedRange.min, boostSpeedRange.max, boostSpeedRange.step, speedEngine.multiplier, function (v) {
             speedEngine.setMultiplier(Math.round(v * 10) / 10);
             saveVectorSettings();
         }, 'x');
@@ -31298,7 +31587,8 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         uiSync(as, function () { return airStrafe; });
         movSec.appendChild(as.el);
         beginCompactParent(as, 2);
-        var asSpeedCtl = makeSlider('Air Strafe Speed', air_strafe_speed_min, air_strafe_speed_max, 1,
+        var airStrafeSpeedRange = SETTINGS_DEFAULTS.sliderRanges.airStrafeSpeed;
+        var asSpeedCtl = makeSlider('Air Strafe Speed', airStrafeSpeedRange.min, airStrafeSpeedRange.max, airStrafeSpeedRange.step,
             airStrafeTargetSpeed, function (v) {
                 airStrafeTargetSpeed = clampAirStrafeSpeed(v);
                 saveVectorSettings();
@@ -31324,7 +31614,8 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         uiSync(grav, function () { return gravity; });
         movSec.appendChild(grav.el);
         beginCompactParent(grav, 1);
-        var gravScaleCtl = makeSlider('Gravity Scale', 0, 2, 0.05, gravityScale, function (v) {
+        var gravityScaleRange = SETTINGS_DEFAULTS.sliderRanges.gravityScale;
+        var gravScaleCtl = makeSlider('Gravity Scale', gravityScaleRange.min, gravityScaleRange.max, gravityScaleRange.step, gravityScale, function (v) {
             setGravityScale(v);
         }, 'x');
         settingGravityScaleSlider = gravScaleCtl;
@@ -31369,8 +31660,9 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         settingFakeLagModeDropdown = flModeCtl;
         netSec.appendChild(flModeCtl.el);
         uiSyncVisible(flModeCtl, alwaysVisible);
-        var flDelayCtl = makeSlider('Delay', fakelag_delay_min_ms, fakelag_delay_max_ms,
-            fakelag_delay_step_ms, fakeLagDelayMs, function (v) { setFakeLagDelay(v); }, 'ms');
+        var fakeLagDelayRange = SETTINGS_DEFAULTS.sliderRanges.fakeLagDelayMs;
+        var flDelayCtl = makeSlider('Delay', fakeLagDelayRange.min, fakeLagDelayRange.max,
+            fakeLagDelayRange.step, fakeLagDelayMs, function (v) { setFakeLagDelay(v); }, 'ms');
         settingFakeLagDelaySlider = flDelayCtl;
         netSec.appendChild(flDelayCtl.el);
         uiSyncVisible(flDelayCtl, alwaysVisible);
@@ -31386,7 +31678,8 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         uiSync(lj, function () { return longJump; });
         exSec.appendChild(lj.el);
         beginCompactParent(lj, 1);
-        var ljDistCtl = makeSlider('Jump Distance', long_jump_min_distance, long_jump_max_distance, 1,
+        var longJumpDistanceRange = SETTINGS_DEFAULTS.sliderRanges.longJumpDistance;
+        var ljDistCtl = makeSlider('Jump Distance', longJumpDistanceRange.min, longJumpDistanceRange.max, longJumpDistanceRange.step,
             longJumpDistance, function (v) {
                 longJumpDistance = clampLongJumpDistance(v);
                 saveVectorSettings();
@@ -31721,7 +32014,8 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         uiSyncVisible(bmmItemControls[6], alwaysVisible);
         bmmItemControls.forEach(function (ctl) { cosSec.appendChild(ctl.el); });
         beginCompactParent(trc, 1);
-        var trcLifeCtl = makeSlider('Tracer Lifespan', tracer_min_lifetime_ms, tracer_max_lifetime_ms, 10, tracerLifetimeMs, function (v) {
+        var tracerLifetimeRange = SETTINGS_DEFAULTS.sliderRanges.tracerLifetimeMs;
+        var trcLifeCtl = makeSlider('Tracer Lifespan', tracerLifetimeRange.min, tracerLifetimeRange.max, tracerLifetimeRange.step, tracerLifetimeMs, function (v) {
             tracerLifetimeMs = Math.round(v);
             saveVectorSettings();
         }, 'ms');
@@ -31743,7 +32037,8 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         settingDrunkColorDropdown = drunkColorCtl;
         cosSec.appendChild(drunkColorCtl.el);
         uiSyncVisible(drunkColorCtl, alwaysVisible);
-        var drunkAlphaCtl = makeSlider('Tint Alpha', 0, 100, 1, drunkAlpha, function (v) {
+        var drunkAlphaRange = SETTINGS_DEFAULTS.sliderRanges.drunkAlpha;
+        var drunkAlphaCtl = makeSlider('Tint Alpha', drunkAlphaRange.min, drunkAlphaRange.max, drunkAlphaRange.step, drunkAlpha, function (v) {
             drunkAlpha = Math.round(v);
             saveVectorSettings();
         }, '%');
@@ -31757,7 +32052,8 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         uiSync(drunkWobbleCtl, function () { return drunkWobble; });
         cosSec.appendChild(drunkWobbleCtl.el);
         uiSyncVisible(drunkWobbleCtl, alwaysVisible);
-        var drunkStrengthCtl = makeSlider('Wobble Strength', 0, 100, 1, drunkWobbleStrength, function (v) {
+        var drunkStrengthRange = SETTINGS_DEFAULTS.sliderRanges.drunkWobbleStrength;
+        var drunkStrengthCtl = makeSlider('Wobble Strength', drunkStrengthRange.min, drunkStrengthRange.max, drunkStrengthRange.step, drunkWobbleStrength, function (v) {
             drunkWobbleStrength = Math.round(v);
             saveVectorSettings();
         }, '%');
@@ -31771,7 +32067,8 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         uiSync(camFovCtl, function () { return cameraFovEnabled; });
         cosSec.appendChild(camFovCtl.el);
         beginCompactParent(camFovCtl, 1);
-        var camFovSlider = makeSlider('FOV Value', 20, 130, 1, cameraFovValue, function (v) {
+        var cameraFovRange = SETTINGS_DEFAULTS.sliderRanges.cameraFovValue;
+        var camFovSlider = makeSlider('FOV Value', cameraFovRange.min, cameraFovRange.max, cameraFovRange.step, cameraFovValue, function (v) {
             cameraFovValue = Math.round(v);
             saveVectorSettings();
         });
@@ -31801,7 +32098,8 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         uiSync(loopInspectCtl, function () { return loopInspect; });
         cosSec.appendChild(loopInspectCtl.el);
         beginCompactParent(loopInspectCtl, 1);
-        var loopInspectDelayCtl = makeSlider('Inspect Delay', 0, loop_inspect_delay_limit_ms, 100, loopInspectDelayMs, function (v) {
+        var loopInspectDelayRange = SETTINGS_DEFAULTS.sliderRanges.loopInspectDelayMs;
+        var loopInspectDelayCtl = makeSlider('Inspect Delay', loopInspectDelayRange.min, loopInspectDelayRange.max, loopInspectDelayRange.step, loopInspectDelayMs, function (v) {
             loopInspectDelayMs = Math.round(v);
             saveVectorSettings();
         }, 'ms');
@@ -31829,7 +32127,8 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         settingCustomCursorColorPicker = cursorColorCtl;
         cosSec.appendChild(cursorColorCtl.el);
         uiSyncVisible(cursorColorCtl, alwaysVisible);
-        var cursorThicknessCtl = makeSlider('Cursor Thickness', SETTINGS_DEFAULTS.customCursorThicknessMin, SETTINGS_DEFAULTS.customCursorThicknessMax, 1, customCursorThickness, function (v) {
+        var cursorThicknessRange = SETTINGS_DEFAULTS.sliderRanges.customCursorThickness;
+        var cursorThicknessCtl = makeSlider('Cursor Thickness', cursorThicknessRange.min, cursorThicknessRange.max, cursorThicknessRange.step, customCursorThickness, function (v) {
             customCursorThickness = Math.max(SETTINGS_DEFAULTS.customCursorThicknessMin, Math.min(SETTINGS_DEFAULTS.customCursorThicknessMax, Math.round(v)));
             applyCustomCursorStyle();
             saveVectorSettings();
@@ -31866,7 +32165,8 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         settingCustomCrosshairColorPicker = crosshairColorCtl;
         cosSec.appendChild(crosshairColorCtl.el);
         uiSyncVisible(crosshairColorCtl, alwaysVisible);
-        var crosshairThicknessCtl = makeSlider('Crosshair Thickness', SETTINGS_DEFAULTS.customCrosshairThicknessMin, SETTINGS_DEFAULTS.customCrosshairThicknessMax, 1, customCrosshairThickness, function (v) {
+        var crosshairThicknessRange = SETTINGS_DEFAULTS.sliderRanges.customCrosshairThickness;
+        var crosshairThicknessCtl = makeSlider('Crosshair Thickness', crosshairThicknessRange.min, crosshairThicknessRange.max, crosshairThicknessRange.step, customCrosshairThickness, function (v) {
             customCrosshairThickness = Math.max(SETTINGS_DEFAULTS.customCrosshairThicknessMin, Math.min(SETTINGS_DEFAULTS.customCrosshairThicknessMax, Math.round(v)));
             updateCustomCrosshair();
             saveVectorSettings();
@@ -31874,7 +32174,8 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         settingCustomCrosshairThicknessSlider = crosshairThicknessCtl;
         cosSec.appendChild(crosshairThicknessCtl.el);
         uiSyncVisible(crosshairThicknessCtl, alwaysVisible);
-        var crosshairLengthCtl = makeSlider('Crosshair Length', SETTINGS_DEFAULTS.customCrosshairLengthMin, SETTINGS_DEFAULTS.customCrosshairLengthMax, 1, customCrosshairLength, function (v) {
+        var crosshairLengthRange = SETTINGS_DEFAULTS.sliderRanges.customCrosshairLength;
+        var crosshairLengthCtl = makeSlider('Crosshair Length', crosshairLengthRange.min, crosshairLengthRange.max, crosshairLengthRange.step, customCrosshairLength, function (v) {
             customCrosshairLength = Math.max(SETTINGS_DEFAULTS.customCrosshairLengthMin, Math.min(SETTINGS_DEFAULTS.customCrosshairLengthMax, Math.round(v)));
             updateCustomCrosshair();
             saveVectorSettings();
@@ -31882,7 +32183,8 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         settingCustomCrosshairLengthSlider = crosshairLengthCtl;
         cosSec.appendChild(crosshairLengthCtl.el);
         uiSyncVisible(crosshairLengthCtl, alwaysVisible);
-        var crosshairGapCtl = makeSlider('Crosshair Gap', SETTINGS_DEFAULTS.customCrosshairGapMin, SETTINGS_DEFAULTS.customCrosshairGapMax, 1, customCrosshairGap, function (v) {
+        var crosshairGapRange = SETTINGS_DEFAULTS.sliderRanges.customCrosshairGap;
+        var crosshairGapCtl = makeSlider('Crosshair Gap', crosshairGapRange.min, crosshairGapRange.max, crosshairGapRange.step, customCrosshairGap, function (v) {
             customCrosshairGap = Math.max(SETTINGS_DEFAULTS.customCrosshairGapMin, Math.min(SETTINGS_DEFAULTS.customCrosshairGapMax, Math.round(v)));
             updateCustomCrosshair();
             saveVectorSettings();
@@ -31929,7 +32231,10 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         chamsSec.appendChild(weaponStyleCtl.el);
         uiSyncVisible(weaponStyleCtl, alwaysVisible);
 
-        var weaponOpacityCtl = makeSlider('Weapon Chams Opacity (Flat)', 0, 100, 1, weaponChamsOpacity, function (v) {
+        var chamsOpacityRange = SETTINGS_DEFAULTS.sliderRanges.chamsOpacity;
+        var chamsSpeedRange = SETTINGS_DEFAULTS.sliderRanges.chamsShaderSpeed;
+        var chamsScaleRange = SETTINGS_DEFAULTS.sliderRanges.chamsShaderScale;
+        var weaponOpacityCtl = makeSlider('Weapon Chams Opacity (Flat)', chamsOpacityRange.min, chamsOpacityRange.max, chamsOpacityRange.step, weaponChamsOpacity, function (v) {
             chamsSetOpacity(0, v);
         }, '%');
         settingWeaponChamsOpacitySlider = weaponOpacityCtl;
@@ -31991,7 +32296,7 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         chamsSec.appendChild(weaponGradBCtl.el);
         uiSyncVisible(weaponGradBCtl, weaponGradientCustomOn);
 
-        var weaponSpeedCtl = makeSlider('Weapon Chams Shader Speed', 0, 300, 5,
+        var weaponSpeedCtl = makeSlider('Weapon Chams Shader Speed', chamsSpeedRange.min, chamsSpeedRange.max, chamsSpeedRange.step,
             Math.round(weaponChamsShaderSettings.speed * 100), function (v) {
                 weaponChamsShaderSettings.speed = Math.round(v) / 100;
                 weaponChamsBumpShaderGeneration();
@@ -32001,7 +32306,7 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         chamsSec.appendChild(weaponSpeedCtl.el);
         uiSyncVisible(weaponSpeedCtl, weaponShaderOn);
 
-        var weaponScaleCtl = makeSlider('Weapon Chams Shader Scale', 25, 400, 5,
+        var weaponScaleCtl = makeSlider('Weapon Chams Shader Scale', chamsScaleRange.min, chamsScaleRange.max, chamsScaleRange.step,
             Math.round(weaponChamsShaderSettings.scale * 100), function (v) {
                 weaponChamsShaderSettings.scale = Math.round(v) / 100;
                 weaponChamsBumpShaderGeneration();
@@ -32037,7 +32342,7 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         chamsSec.appendChild(bombStyleCtl.el);
         uiSyncVisible(bombStyleCtl, alwaysVisible);
 
-        var bombOpacityCtl = makeSlider('Bomb Chams Opacity (Flat)', 0, 100, 1, bombChamsOpacity, function (v) {
+        var bombOpacityCtl = makeSlider('Bomb Chams Opacity (Flat)', chamsOpacityRange.min, chamsOpacityRange.max, chamsOpacityRange.step, bombChamsOpacity, function (v) {
             chamsSetOpacity(1, v);
         }, '%');
         settingBombChamsOpacitySlider = bombOpacityCtl;
@@ -32106,7 +32411,7 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         chamsSec.appendChild(bombGradBCtl.el);
         uiSyncVisible(bombGradBCtl, bombGradientCustomOn);
 
-        var bombSpeedCtl = makeSlider('Bomb Chams Shader Speed', 0, 300, 5,
+        var bombSpeedCtl = makeSlider('Bomb Chams Shader Speed', chamsSpeedRange.min, chamsSpeedRange.max, chamsSpeedRange.step,
             Math.round(bombChamsShaderSettings.speed * 100), function (v) {
                 bombChamsShaderSettings.speed = Math.round(v) / 100;
                 bombChamsBumpShaderGeneration();
@@ -32116,7 +32421,7 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         chamsSec.appendChild(bombSpeedCtl.el);
         uiSyncVisible(bombSpeedCtl, bombShaderOn);
 
-        var bombScaleCtl = makeSlider('Bomb Chams Shader Scale', 25, 400, 5,
+        var bombScaleCtl = makeSlider('Bomb Chams Shader Scale', chamsScaleRange.min, chamsScaleRange.max, chamsScaleRange.step,
             Math.round(bombChamsShaderSettings.scale * 100), function (v) {
                 bombChamsShaderSettings.scale = Math.round(v) / 100;
                 bombChamsBumpShaderGeneration();
@@ -32152,7 +32457,7 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         chamsSec.appendChild(playerStyleCtl.el);
         uiSyncVisible(playerStyleCtl, alwaysVisible);
 
-        var playerOpacityCtl = makeSlider('Player Chams Opacity (Flat)', 0, 100, 1, playerChamsOpacity, function (v) {
+        var playerOpacityCtl = makeSlider('Player Chams Opacity (Flat)', chamsOpacityRange.min, chamsOpacityRange.max, chamsOpacityRange.step, playerChamsOpacity, function (v) {
             chamsSetOpacity(2, v);
         }, '%');
         settingPlayerChamsOpacitySlider = playerOpacityCtl;
@@ -32221,7 +32526,7 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         chamsSec.appendChild(playerGradBCtl.el);
         uiSyncVisible(playerGradBCtl, playerGradientCustomOn);
 
-        var playerSpeedCtl = makeSlider('Player Chams Shader Speed', 0, 300, 5,
+        var playerSpeedCtl = makeSlider('Player Chams Shader Speed', chamsSpeedRange.min, chamsSpeedRange.max, chamsSpeedRange.step,
             Math.round(playerChamsShaderSettings.speed * 100), function (v) {
                 playerChamsShaderSettings.speed = Math.round(v) / 100;
                 playerChamsBumpShaderGeneration();
@@ -32231,7 +32536,7 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         chamsSec.appendChild(playerSpeedCtl.el);
         uiSyncVisible(playerSpeedCtl, playerShaderOn);
 
-        var playerScaleCtl = makeSlider('Player Chams Shader Scale', 25, 400, 5,
+        var playerScaleCtl = makeSlider('Player Chams Shader Scale', chamsScaleRange.min, chamsScaleRange.max, chamsScaleRange.step,
             Math.round(playerChamsShaderSettings.scale * 100), function (v) {
                 playerChamsShaderSettings.scale = Math.round(v) / 100;
                 playerChamsBumpShaderGeneration();
@@ -32267,7 +32572,7 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         chamsSec.appendChild(handStyleCtl.el);
         uiSyncVisible(handStyleCtl, alwaysVisible);
 
-        var handOpacityCtl = makeSlider('Hand Chams Opacity (Flat)', 0, 100, 1, handChamsOpacity, function (v) {
+        var handOpacityCtl = makeSlider('Hand Chams Opacity (Flat)', chamsOpacityRange.min, chamsOpacityRange.max, chamsOpacityRange.step, handChamsOpacity, function (v) {
             chamsSetOpacity(3, v);
         }, '%');
         settingHandChamsOpacitySlider = handOpacityCtl;
@@ -32329,7 +32634,7 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         chamsSec.appendChild(handGradBCtl.el);
         uiSyncVisible(handGradBCtl, handGradientCustomOn);
 
-        var handSpeedCtl = makeSlider('Hand Chams Shader Speed', 0, 300, 5,
+        var handSpeedCtl = makeSlider('Hand Chams Shader Speed', chamsSpeedRange.min, chamsSpeedRange.max, chamsSpeedRange.step,
             Math.round(handChamsShaderSettings.speed * 100), function (v) {
                 handChamsShaderSettings.speed = Math.round(v) / 100;
                 handChamsBumpShaderGeneration();
@@ -32339,7 +32644,7 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         chamsSec.appendChild(handSpeedCtl.el);
         uiSyncVisible(handSpeedCtl, handShaderOn);
 
-        var handScaleCtl = makeSlider('Hand Chams Shader Scale', 25, 400, 5,
+        var handScaleCtl = makeSlider('Hand Chams Shader Scale', chamsScaleRange.min, chamsScaleRange.max, chamsScaleRange.step,
             Math.round(handChamsShaderSettings.scale * 100), function (v) {
                 handChamsShaderSettings.scale = Math.round(v) / 100;
                 handChamsBumpShaderGeneration();
@@ -32380,7 +32685,7 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         uiSyncVisible(chickenChamsStyleCtl, alwaysVisible);
 
         var chickenChamsOpacityCtl = makeSlider('Chicken Chams Opacity (Flat)',
-            0, 100, 1, chickenChamsState.opacity, function (v) {
+            chamsOpacityRange.min, chamsOpacityRange.max, chamsOpacityRange.step, chickenChamsState.opacity, function (v) {
                 chickenChamsState.opacity = Math.round(v);
                 chamsBumpColorGeneration(4);
                 extraChamsRefresh(chickenChamsState, 4);
@@ -32452,7 +32757,7 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         uiSyncVisible(chickenChamsGradBCtl, chickenGradientCustomOn);
 
         var chickenChamsSpeedCtl = makeSlider('Chicken Chams Shader Speed',
-            0, 300, 5, Math.round(chickenChamsState.settings.speed * 100), function (v) {
+            chamsSpeedRange.min, chamsSpeedRange.max, chamsSpeedRange.step, Math.round(chickenChamsState.settings.speed * 100), function (v) {
                 chickenChamsState.settings.speed = Math.round(v) / 100;
                 chamsBumpShaderGeneration(4);
                 saveVectorSettings();
@@ -32462,7 +32767,7 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         uiSyncVisible(chickenChamsSpeedCtl, chickenShaderOn);
 
         var chickenChamsScaleCtl = makeSlider('Chicken Chams Shader Scale',
-            25, 400, 5, Math.round(chickenChamsState.settings.scale * 100), function (v) {
+            chamsScaleRange.min, chamsScaleRange.max, chamsScaleRange.step, Math.round(chickenChamsState.settings.scale * 100), function (v) {
                 chickenChamsState.settings.scale = Math.round(v) / 100;
                 chamsBumpShaderGeneration(4);
                 saveVectorSettings();
@@ -32502,7 +32807,7 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         uiSyncVisible(barrelChamsStyleCtl, alwaysVisible);
 
         var barrelChamsOpacityCtl = makeSlider('Explosive Barrel Chams Opacity (Flat)',
-            0, 100, 1, barrelChamsState.opacity, function (v) {
+            chamsOpacityRange.min, chamsOpacityRange.max, chamsOpacityRange.step, barrelChamsState.opacity, function (v) {
                 barrelChamsState.opacity = Math.round(v);
                 chamsBumpColorGeneration(5);
                 extraChamsRefresh(barrelChamsState, 5);
@@ -32574,7 +32879,7 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         uiSyncVisible(barrelChamsGradBCtl, barrelGradientCustomOn);
 
         var barrelChamsSpeedCtl = makeSlider('Explosive Barrel Chams Shader Speed',
-            0, 300, 5, Math.round(barrelChamsState.settings.speed * 100), function (v) {
+            chamsSpeedRange.min, chamsSpeedRange.max, chamsSpeedRange.step, Math.round(barrelChamsState.settings.speed * 100), function (v) {
                 barrelChamsState.settings.speed = Math.round(v) / 100;
                 chamsBumpShaderGeneration(5);
                 saveVectorSettings();
@@ -32584,7 +32889,7 @@ burst = SETTINGS_DEFAULTS.burst; burstAmmoOverrideEnabled = SETTINGS_DEFAULTS.bu
         uiSyncVisible(barrelChamsSpeedCtl, barrelShaderOn);
 
         var barrelChamsScaleCtl = makeSlider('Explosive Barrel Chams Shader Scale',
-            25, 400, 5, Math.round(barrelChamsState.settings.scale * 100), function (v) {
+            chamsScaleRange.min, chamsScaleRange.max, chamsScaleRange.step, Math.round(barrelChamsState.settings.scale * 100), function (v) {
                 barrelChamsState.settings.scale = Math.round(v) / 100;
                 chamsBumpShaderGeneration(5);
                 saveVectorSettings();
@@ -36586,7 +36891,8 @@ kpTabBtn.style.borderBottom = 'none';
         chickSec.appendChild(ck.el);
         beginCompactParent(ck, 2);
         var chickOn = function () { return chickenSpawnerEnabled; };
-        var chickCtl = makeSlider('Chickens to Spawn', 1, 50, 1, chickenSpawnCount, function (v) {
+        var chickenSpawnRange = SETTINGS_DEFAULTS.sliderRanges.chickenSpawnCount;
+        var chickCtl = makeSlider('Chickens to Spawn', chickenSpawnRange.min, chickenSpawnRange.max, chickenSpawnRange.step, chickenSpawnCount, function (v) {
             chickenSpawnCount = Math.max(1, Math.min(50, Math.round(v)));
             persistChickenCount();
             saveVectorSettings();
@@ -36625,13 +36931,15 @@ kpTabBtn.style.borderBottom = 'none';
         settingPointsGeneratorModeDropdown = pointsGenModeCtl;
         miscSec.appendChild(pointsGenModeCtl.el);
         uiSyncVisible(pointsGenModeCtl, alwaysVisible);
-        var pointsGenAmountCtl = makeSlider('Amount', points_generator_min_amount, points_generator_slider_max, 1, pointsGeneratorAmount, function (v) {
+        var pointsAmountRange = SETTINGS_DEFAULTS.sliderRanges.pointsGeneratorAmount;
+        var pointsIntervalRange = SETTINGS_DEFAULTS.sliderRanges.pointsGeneratorIntervalMs;
+        var pointsGenAmountCtl = makeSlider('Amount', pointsAmountRange.min, pointsAmountRange.max, pointsAmountRange.step, pointsGeneratorAmount, function (v) {
             setPointsGeneratorAmount(v);
         }, null, points_generator_max_amount);
         settingPointsGeneratorAmountSlider = pointsGenAmountCtl;
         miscSec.appendChild(pointsGenAmountCtl.el);
         uiSyncVisible(pointsGenAmountCtl, alwaysVisible);
-        var pointsGenIntervalCtl = makeSlider('Every', points_generator_min_interval_ms, points_generator_max_interval_ms, 10, pointsGeneratorIntervalMs, function (v) {
+        var pointsGenIntervalCtl = makeSlider('Every', pointsIntervalRange.min, pointsIntervalRange.max, pointsIntervalRange.step, pointsGeneratorIntervalMs, function (v) {
             setPointsGeneratorInterval(v);
         }, 'ms');
         settingPointsGeneratorIntervalSlider = pointsGenIntervalCtl;
@@ -36651,19 +36959,21 @@ kpTabBtn.style.borderBottom = 'none';
         settingRandomScoreModeDropdown = randomScoreModeCtl;
         miscSec.appendChild(randomScoreModeCtl.el);
         uiSyncVisible(randomScoreModeCtl, alwaysVisible);
-        var randomScoreMinCtl = makeSlider('Min', random_score_min_limit, random_score_max_limit, 1, randomScoreMin, function (v) {
+        var randomScoreRange = SETTINGS_DEFAULTS.sliderRanges.randomScore;
+        var randomScoreIntervalRange = SETTINGS_DEFAULTS.sliderRanges.randomScoreIntervalMs;
+        var randomScoreMinCtl = makeSlider('Min', randomScoreRange.min, randomScoreRange.max, randomScoreRange.step, randomScoreMin, function (v) {
             setRandomScoreMin(v);
         });
         settingRandomScoreMinSlider = randomScoreMinCtl;
         miscSec.appendChild(randomScoreMinCtl.el);
         uiSyncVisible(randomScoreMinCtl, alwaysVisible);
-        var randomScoreMaxCtl = makeSlider('Max', random_score_min_limit, random_score_max_limit, 1, randomScoreMax, function (v) {
+        var randomScoreMaxCtl = makeSlider('Max', randomScoreRange.min, randomScoreRange.max, randomScoreRange.step, randomScoreMax, function (v) {
             setRandomScoreMax(v);
         });
         settingRandomScoreMaxSlider = randomScoreMaxCtl;
         miscSec.appendChild(randomScoreMaxCtl.el);
         uiSyncVisible(randomScoreMaxCtl, alwaysVisible);
-        var randomScoreIntervalCtl = makeSlider('Every', points_generator_min_interval_ms, points_generator_max_interval_ms, 10, randomScoreIntervalMs, function (v) {
+        var randomScoreIntervalCtl = makeSlider('Every', randomScoreIntervalRange.min, randomScoreIntervalRange.max, randomScoreIntervalRange.step, randomScoreIntervalMs, function (v) {
             setRandomScoreInterval(v);
         }, 'ms');
         settingRandomScoreIntervalSlider = randomScoreIntervalCtl;
@@ -36711,7 +37021,8 @@ kpTabBtn.style.borderBottom = 'none';
         uiSync(spinCtl, function () { return spinbot; });
         modelSec.appendChild(spinCtl.el);
         beginCompactParent(spinCtl, 2);
-        var spinSpeedCtl = makeSlider('Spin Speed', SETTINGS_DEFAULTS.spinbotSpeedMin, SETTINGS_DEFAULTS.spinbotSpeedMax, 1, spinbotSpeed, function (v) {
+        var spinSpeedRange = SETTINGS_DEFAULTS.sliderRanges.spinbotSpeed;
+        var spinSpeedCtl = makeSlider('Spin Speed', spinSpeedRange.min, spinSpeedRange.max, spinSpeedRange.step, spinbotSpeed, function (v) {
             spinbotSpeed = Math.max(SETTINGS_DEFAULTS.spinbotSpeedMin, Math.min(SETTINGS_DEFAULTS.spinbotSpeedMax, Math.round(v)));
             saveVectorSettings();
         });
@@ -36784,7 +37095,8 @@ kpTabBtn.style.borderBottom = 'none';
         uiSync(soundAnnoy, function () { return flashbangEnabled; });
         trollSec.appendChild(soundAnnoy.el);
         beginCompactParent(soundAnnoy, 2);
-        var flashSpeedCtl = makeSlider('Delay (ms)', sound_annoy_interval_min_ms, sound_annoy_interval_max_ms, 5, flashbangIntervalMs, function (v) {
+        var flashIntervalRange = SETTINGS_DEFAULTS.sliderRanges.flashbangIntervalMs;
+        var flashSpeedCtl = makeSlider('Delay (ms)', flashIntervalRange.min, flashIntervalRange.max, flashIntervalRange.step, flashbangIntervalMs, function (v) {
             setFlashbangInterval(v);
         });
         settingFlashbangSpeedSlider = flashSpeedCtl;
@@ -36809,7 +37121,8 @@ kpTabBtn.style.borderBottom = 'none';
         uiSync(nukeProtectCtl, function () { return nukeProtectEnabled; });
         trollSec.appendChild(nukeProtectCtl.el);
         var spamOn = function () { return chatSpamEnabled; };
-        var spamDelayCtl = makeSlider('Delay (ms)', chat_spam_min_interval_ms, 3000, 1, chatSpamDelay, function (v) {
+        var chatSpamDelayRange = SETTINGS_DEFAULTS.sliderRanges.chatSpamDelay;
+        var spamDelayCtl = makeSlider('Delay (ms)', chatSpamDelayRange.min, chatSpamDelayRange.max, chatSpamDelayRange.step, chatSpamDelay, function (v) {
             setChatSpamDelay(v);
         });
         settingChatSpamDelaySlider = spamDelayCtl;
@@ -37116,15 +37429,17 @@ kpTabBtn.style.borderBottom = 'none';
         uiSync(spinningLogoToggle, function () { return spinningLogoEnabled; });
         styleSec.appendChild(spinningLogoToggle.el);
         beginCompactParent(spinningLogoToggle, 1);
-        var spinningLogoSpeedCtl = makeSlider('Spin Speed', 0.1, 3, 0.1, spinningLogoSpeed, function (speed) {
-            spinningLogoSpeed = Math.max(0.1, Math.min(3, Math.round(speed * 10) / 10));
+        var spinningLogoSpeedRange = SETTINGS_DEFAULTS.sliderRanges.spinningLogoSpeed;
+        var spinningLogoSpeedCtl = makeSlider('Spin Speed', spinningLogoSpeedRange.min, spinningLogoSpeedRange.max, spinningLogoSpeedRange.step, spinningLogoSpeed, function (speed) {
+            spinningLogoSpeed = Math.max(spinningLogoSpeedRange.min, Math.min(spinningLogoSpeedRange.max, Math.round(speed * 10) / 10));
             updateSpinningLogo();
             saveVectorSettings();
         }, 'x');
         settingSpinningLogoSpeedSlider = spinningLogoSpeedCtl;
         styleSec.appendChild(spinningLogoSpeedCtl.el);
         uiSyncVisible(spinningLogoSpeedCtl, alwaysVisible);
-        var toggleFillSizeCtl = makeSlider('Toggle Fill Size', 0, 100, 1, toggleFillSize, function (v) {
+        var toggleFillRange = SETTINGS_DEFAULTS.sliderRanges.toggleFillSize;
+        var toggleFillSizeCtl = makeSlider('Toggle Fill Size', toggleFillRange.min, toggleFillRange.max, toggleFillRange.step, toggleFillSize, function (v) {
             setToggleFillSize(v);
             saveVectorSettings();
         }, '%');
@@ -37137,7 +37452,8 @@ kpTabBtn.style.borderBottom = 'none';
         var darkenCtl = makeToggle('Darken Background', darkenBg, function (on) { darkenBg = on; updateBackdrop(); saveVectorSettings(); });
         styleSec.appendChild(darkenCtl.el);
         beginCompactParent(darkenCtl, 1);
-        var darkenAlphaCtl = makeSlider('Darken Alpha', backdrop_darken_alpha_min, backdrop_darken_alpha_max, 1, darkenAlpha, function (v) {
+        var darkenAlphaRange = SETTINGS_DEFAULTS.sliderRanges.darkenAlpha;
+        var darkenAlphaCtl = makeSlider('Darken Alpha', darkenAlphaRange.min, darkenAlphaRange.max, darkenAlphaRange.step, darkenAlpha, function (v) {
             darkenAlpha = Math.max(backdrop_darken_alpha_min, Math.min(backdrop_darken_alpha_max, Math.round(v)));
             updateBackdrop();
             saveVectorSettings();
@@ -37149,7 +37465,8 @@ kpTabBtn.style.borderBottom = 'none';
         var blurCtl = makeToggle('Blur Background', blurBg, function (on) { blurBg = on; updateBackdrop(); saveVectorSettings(); });
         styleSec.appendChild(blurCtl.el);
         beginCompactParent(blurCtl, 1);
-        var blurStrengthCtl = makeSlider('Blur Strength', backdrop_blur_strength_min, backdrop_blur_strength_max, backdrop_blur_strength_step, blurStrength, function (v) {
+        var blurStrengthRange = SETTINGS_DEFAULTS.sliderRanges.blurStrength;
+        var blurStrengthCtl = makeSlider('Blur Strength', blurStrengthRange.min, blurStrengthRange.max, blurStrengthRange.step, blurStrength, function (v) {
             blurStrength = Math.max(backdrop_blur_strength_min, Math.min(backdrop_blur_strength_max, Math.round(v)));
             updateBackdrop();
             saveVectorSettings();
@@ -37166,7 +37483,8 @@ kpTabBtn.style.borderBottom = 'none';
         uiSync(dingToggle, function () { return menuDingEnabled; });
         styleSec.appendChild(dingToggle.el);
         beginCompactParent(dingToggle, 1);
-        var dingVolCtl = makeSlider('Menu Sound Volume', 0, 100, 1, dingVolumePercent(), function (v) {
+        var dingVolumeRange = SETTINGS_DEFAULTS.sliderRanges.menuDingVolumePercent;
+        var dingVolCtl = makeSlider('Menu Sound Volume', dingVolumeRange.min, dingVolumeRange.max, dingVolumeRange.step, dingVolumePercent(), function (v) {
             menuDing.setVolume((v / 100) * menu_ding_max_volume);
             menuDing.preview();
             saveVectorSettings();
@@ -37261,7 +37579,7 @@ kpTabBtn.style.borderBottom = 'none';
         return p;
     }
 
-    var keybinds = Object.create(null);
+    var keybinds = Object.assign(Object.create(null), SETTINGS_DEFAULTS.keybinds);
     var keybind_forbidden = new Set([
         'Escape', 'Tab', 'CapsLock', 'ShiftLeft', 'ShiftRight', 'ControlLeft',
         'ControlRight', 'AltLeft', 'AltRight', 'MetaLeft', 'MetaRight',
@@ -37395,6 +37713,7 @@ kpTabBtn.style.borderBottom = 'none';
         if (!list || !list.length) return;
         const next = !list.every(function (e) { return !!e.get(); });
         list.forEach(function (entry) { try { entry.set(next); } catch (_) {} });
+        menuDing.playControl(next ? 'toggle-on' : 'toggle-off');
         refreshSyncUi();
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -37410,7 +37729,7 @@ kpTabBtn.style.borderBottom = 'none';
     function renderShell() {
         headerTitleText.innerText = 'tlantic';
         var isPanelLayout = isPanelMenuMode();
-        if (!isPanelLayout && headerTitle.parentNode !== uiRoot) uiRoot.insertBefore(headerTitle, inner);
+        if (!hudEditorActive && !isPanelLayout && headerTitle.parentNode !== uiRoot) uiRoot.insertBefore(headerTitle, inner);
         updateMenuLayoutRoot();
         setSideWindowDocked(isPanelLayout);
         if (!isPanelLayout && uiVisible) restoreSideWindowsAfterUndock();
@@ -37428,17 +37747,19 @@ kpTabBtn.style.borderBottom = 'none';
         resetAllConfirm = false;
         inner.style.padding = isPanelLayout ? '0px' : '2px';
         inner.style.overflow = isPanelLayout ? 'hidden' : 'auto';
-        headerTitle.style.marginBottom = isPanelLayout ? '0px' : '4px';
-        headerTitle.style.padding = isPanelLayout ? '8px 12px' : '';
-        headerTitle.style.justifyContent = isPanelLayout ? 'flex-start' : 'space-between';
-        headerTitle.style.alignItems = 'center';
-        headerTitle.style.width = '100%';
-        headerTitle.style.flexShrink = '0';
-        if (typeof headerRight !== 'undefined' && headerRight) {
-            headerRight.style.display = isPanelLayout ? 'none' : 'flex';
-        } else {
-            headerVersion.style.display = isPanelLayout ? 'none' : '';
-            if (typeof headerDiscordBtn !== 'undefined' && headerDiscordBtn) headerDiscordBtn.style.display = isPanelLayout ? 'none' : 'flex';
+        if (!hudEditorActive) {
+            headerTitle.style.marginBottom = isPanelLayout ? '0px' : '4px';
+            headerTitle.style.padding = isPanelLayout ? '8px 12px' : '';
+            headerTitle.style.justifyContent = isPanelLayout ? 'flex-start' : 'space-between';
+            headerTitle.style.alignItems = 'center';
+            headerTitle.style.width = '100%';
+            headerTitle.style.flexShrink = '0';
+            if (typeof headerRight !== 'undefined' && headerRight) {
+                headerRight.style.display = isPanelLayout ? 'none' : 'flex';
+            } else {
+                headerVersion.style.display = isPanelLayout ? 'none' : '';
+                if (typeof headerDiscordBtn !== 'undefined' && headerDiscordBtn) headerDiscordBtn.style.display = isPanelLayout ? 'none' : 'flex';
+            }
         }
 
         var builders = { Combat: buildCombat, Movement: buildMovement, Visual: buildVisual, Misc: buildMisc, Settings: buildSettings };
@@ -37504,7 +37825,7 @@ kpTabBtn.style.borderBottom = 'none';
 
         if (isPanelLayout) {
             tabArea.id = 'atlantic-panel-tabs';
-            tabArea.appendChild(headerTitle);
+            if (!hudEditorActive) tabArea.appendChild(headerTitle);
             panelTabArea = tabArea;
         } else {
             tabArea.removeAttribute('id');
