@@ -2,7 +2,7 @@
 ```javascript
 // ==UserScript==
 // @name         Atlantic Loader
-// @namespace    https://github.com/ZombieZach12/Atlantic
+// @namespace    Atlantic
 // @match        *://*.kour.io/*
 // @run-at       document-start
 // @grant        GM_xmlhttpRequest
